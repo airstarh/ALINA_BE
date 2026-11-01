@@ -23,8 +23,9 @@ alina_rsync_to_remote() {
         --skip-compress=jpg,jpeg,png,gif,mp4,mp3,zip,gz,pdf \
         --delete-after \
         --no-perms \
-        --no-owner \
-        --no-group \
+        --numeric-ids \
+        --owner \
+        --group \
         --omit-dir-times \
         --checksum \
         --filter='- **/cfg/db.php' \
