@@ -209,6 +209,14 @@ not authorize changing the camera's existing language setting automatically.
 - A **Test email** action which checks the camera's `SupportMailTest` capability,
   freshly reads its saved `NetWork.NetEmail` branch, and issues DVRIP
   `OPMailTest` (message 1636) without saving or changing camera configuration.
+- Known firmware limitation: both cameras put their correct UTC+3 wall-clock
+  value in email but declare it as `+0800`, so standards-compliant clients show
+  it five hours early. Neither `NetWork.NetEmail` nor the ALINA SMTP API exposes
+  a mail-timezone field, and ALINA is not currently in the message-delivery
+  path. Preserve the correct global NTP timezone. The recommended future
+  correction is a restricted local SMTP relay; evidence and alternatives are
+  documented in `human-detection-discovery.md` under "Incorrect timezone in
+  camera-generated email headers."
 - A **Test FTP connection** action on the FTP editor. It checks
   `SupportFTPTest`, reads saved `NetWork.NetFTP`, and issues DVRIP `OPFTPTest`
   (message 2008). Unsaved form edits are not sent. Balcon's live test on

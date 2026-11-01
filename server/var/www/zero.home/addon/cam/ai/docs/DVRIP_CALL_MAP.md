@@ -78,6 +78,14 @@ Read-only section-to-command mapping:
 | `CameraApi.saveSmtp(camera, values)` | `CameraService::updateSmtp()` | Three commands: **1042 get** `NetWork.NetEmail`; **1040 set** payload shown below; **1042 get** the same branch for exact verification. |
 | `CameraApi.testSmtp(camera)` | `CameraService::testSmtp()` -> `getSystemFunction()` -> `smtpBranch()` -> `DvripClient::testMail()` | Check `SupportMailTest`; get **1042** `NetWork.NetEmail`; then send **1636** `Name = OPMailTest` with the saved email settings. No configuration setter is sent. |
 
+`NetWork.NetEmail` exposes no timezone or RFC message-header setting. Both
+installed cameras have been observed generating a `Date` header with a false
+`+0800` offset even though their event clock is correctly set to UTC+3. The
+global `NetWork.NetNTP.TimeZone` is not owned by the SMTP form and must not be
+changed as a mail-header workaround. ALINA configures the camera here; it does
+not receive or rewrite mail. See `human-detection-discovery.md` for the raw
+header evidence and relay-based remediation options.
+
 The true configuration-set payload shape is:
 
 ```text

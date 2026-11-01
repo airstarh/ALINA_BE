@@ -101,6 +101,16 @@ currently saved SMTP branch, and sends it through the camera's native
 camera response means the test was accepted, not that the recipient received
 it. Unsaved form edits are intentionally excluded.
 
+Both installed cameras generate an incorrect RFC email `Date` timezone: they
+place the correct Europe/Moscow wall-clock value in the message but label it
+`+0800`. Mail clients consequently display it five hours early after converting
+it to UTC+3. `NetWork.NetEmail` has no timezone field, and the app does not
+handle message contents because the cameras submit directly to their SMTP
+server. Do not change the device-wide NTP timezone as a workaround. See
+[human-detection-discovery.md](human-detection-discovery.md#incorrect-timezone-in-camera-generated-email-headers)
+for raw evidence, confidence limits, and remediation options; the recommended
+external correction is an allow-listed local SMTP relay.
+
 Dedicated editable forms return their current password/key values to JavaScript
 and render them as visible text inputs by explicit homelab design. The raw
 read-only explorer remains recursively redacted.

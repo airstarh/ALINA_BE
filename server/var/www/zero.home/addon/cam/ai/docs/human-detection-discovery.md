@@ -388,6 +388,8 @@ read-only config read confirmed Intrusion remains active. This proves both
 rule kinds can trigger on Balcon, but one walk each does not establish the
 precise position/direction/timing threshold.
 
+### Incorrect timezone in camera-generated email headers
+
 The owner's Thunderbird screenshot showed camera message list times of
 03:31/03:32 while the Balcon event body and DVRIP event times showed
 08:31/08:32 local. The owner provided the raw headers for one Balcon message:
@@ -395,12 +397,84 @@ its `Date` was `Wed, 07 Oct 2026 08:31:04 +0800`, while Gmail's `Received`
 timestamp was `Tue, 06 Oct 2026 22:31:06 -0700 (PDT)`. The latter equals
 08:31:06 at the owner's UTC+3 location, matching the event body and packet
 capture. The mail's `Date` instead represents 03:31:04 at UTC+3, exactly the
-time Thunderbird displayed. Thus Gmail receipt and Thunderbird's conversion
-are correct; the camera-originated message labels its 08:31 clock reading
-with the wrong `+0800` offset. Why that offset is generated remains unproven.
-Both cameras currently report `NetWork.NetNTP.TimeZone=14` and NTP enabled;
-do not reinterpret or change that code without evidence. Mail addresses and
-other raw headers are deliberately omitted from this tracked note.
+time Thunderbird displayed.
+
+A second investigation on 2026-11-01 reproduced the same defect with Door.
+The event body and attachment name reported 17:27 local, and the raw message
+contained:
+
+```text
+Date: Sun, 01 Nov 2026 17:27:07 +0800
+Received: ... Sun, 01 Nov 2026 06:26:59 -0800 (PST)
+```
+
+The Gmail receipt time is 14:26:59 UTC, or 17:26:59 in Europe/Moscow. The
+camera therefore used the correct UTC+3 wall-clock value in the body,
+attachment name, and `Date` clock fields, but incorrectly declared that value
+to be UTC+8. Thunderbird correctly converted the declared instant to 12:27
+UTC+3. Gmail receipt handling, Thunderbird conversion, and the workstation's
+`Europe/Moscow` timezone were not at fault.
+
+The defect is now observed on both cameras and is consistent with the mail
+generator in this Chinese-market firmware always appending Beijing's `+0800`
+offset. This is a strong inference, not proof from firmware reverse
+engineering. Older stored messages also contain other malformed camera
+headers, including at least one incorrect year, which further supports a
+firmware mail-generator defect.
+
+There is no known mail-specific timezone setting. `NetWork.NetEmail` exposes
+enablement, SMTP endpoint and credentials, SSL mode, sender, recipients,
+title, and schedule, but no timezone or RFC `Date` control. The only exposed
+timezone is the device-wide `NetWork.NetNTP.TimeZone`. Both cameras reported
+`TimeZone=14` with NTP enabled while their event, attachment, and recording
+times were correct. Do not change that global value as an email workaround:
+it risks shifting otherwise-correct device timestamps and there is no evidence
+that it controls the hardcoded mail offset. The ALINA `smtp-save` route can
+only write the fields represented by `NetWork.NetEmail`; it cannot repair a
+message after the camera constructs it.
+
+Recommended remediation, if correct message ordering is required, is a small
+LAN SMTP relay between each camera and the upstream Gmail SMTP service:
+
+```text
+camera -> allow-listed local SMTP relay -> upstream Gmail SMTP -> mailbox
+```
+
+The relay should accept only the cameras (by network allow-list and, where
+practical, credentials), retain the original value in a diagnostic header such
+as `X-ALINA-Original-Date`, correct only the recognized camera defect, and then
+forward through authenticated TLS. For these Moscow installations, replacing
+the erroneous `+0800` with `+0300` while preserving the wall-clock fields is
+the most faithful correction; Europe/Moscow has no current daylight-saving
+transition. A safer generic implementation can derive the corrected instant
+from the first trusted relay receipt time, but that represents delivery time
+and may differ from the event by several seconds. Parsing the localized event
+body can preserve event time but is more fragile and must handle language and
+format changes. Any relay must preserve attachments and MIME boundaries,
+prevent open-relay behavior, avoid logging SMTP passwords, and retain enough
+provenance to audit each rewrite.
+
+Other possible solutions and their trade-offs:
+
+- A corrected camera firmware is the best source-level fix, if a trusted
+  vendor image exists and its upgrade risk is acceptable.
+- A new ALINA event-to-email pipeline could consume camera alarm events, fetch
+  the corresponding snapshot, and construct standards-compliant mail itself.
+  This offers full control but duplicates the camera's alert scheduling,
+  snapshot, retry, and delivery behavior and is substantially more work.
+- A Thunderbird extension or client-side processing rule affects only that
+  client, may not repair server-side ordering, and leaves other mail clients
+  with the wrong timestamp.
+- Using Gmail receipt time for display or sorting is a harmless workaround
+  where the client exposes it, but it does not repair the malformed message.
+- Rewriting stored mailbox files is not recommended: IMAP may restore server
+  copies, Thunderbird indexes can become inconsistent, and message signatures
+  or provenance can be damaged.
+- Changing the camera's global timezone or workstation timezone is not a valid
+  solution because those clocks are already correct.
+
+Mail addresses, credentials, and unrelated raw headers are deliberately
+omitted from this tracked note.
 
 ## Integrated rule editor (2026-10-07)
 
