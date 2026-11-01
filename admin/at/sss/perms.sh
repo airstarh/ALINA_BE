@@ -1,16 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-# Проверка прав
+# This script changes bind-mount ownership and must run as root.
 if [[ $EUID -ne 0 ]]; then
     echo "Ошибка: запустите скрипт через sudo" >&2
     exit 1
 fi
 
-# Базовая директория
-# BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE_DIR="."
 
+# Numeric IDs used by the corresponding container processes.
 ALINA_USER_PHP=33
 ALINA_GROUP_PHP=33
 ALINA_USER_NGINX=101
@@ -27,6 +26,7 @@ ALINA_PERMISSIONS() {
     local P="$BASE_DIR/$3"
     local PERM_DIR="${4:-$ALINA_DIR}"
     local PERM_FIL="${5:-$ALINA_FILE}"
+    local SETGID="${6:-yes}"
 
     if [[ ! -e "$P" ]]; then
         echo "WARNING: '$P' not found, skipped." >&2
@@ -34,26 +34,29 @@ ALINA_PERMISSIONS() {
     fi
 
     chown -R "$U:$G" "$P"
-    find "$P" -type d -exec chmod "$PERM_DIR" {} \;
-    find "$P" -type d -exec chmod g+s {} \;
-    find "$P" -type f -exec chmod "$PERM_FIL" {} \;
+
+    if [[ "$SETGID" == "yes" ]]; then
+        find "$P" "(" -type d -exec chmod "$PERM_DIR" "{}" ";" -exec chmod g+s "{}" ";" ")" -o "(" -type f -exec chmod "$PERM_FIL" "{}" ";" ")"
+    else
+        find "$P" "(" -type d -exec chmod "$PERM_DIR" "{}" ";" ")" -o "(" -type f -exec chmod "$PERM_FIL" "{}" ";" ")"
+    fi
 }
 
 # === MySQL ===
-chown -R "$ALINA_USER_MYSQL:$ALINA_GROUP_MYSQL" "$BASE_DIR/database/mysql"
-ALINA_PERMISSIONS "$ALINA_USER_MYSQL" "$ALINA_GROUP_MYSQL" "server/var/log/mysql" 775 664
+# Apply shared database permissions first, then protect the MySQL data directory.
 ALINA_PERMISSIONS "$ALINA_USER_MYSQL" "$ALINA_GROUP_MYSQL" "database"
-# chmod 640 ./database/mysql/mysqld-auto.cnf
+ALINA_PERMISSIONS "$ALINA_USER_MYSQL" "$ALINA_GROUP_MYSQL" "database/mysql" 700 660 no
+ALINA_PERMISSIONS "$ALINA_USER_MYSQL" "$ALINA_GROUP_MYSQL" "server/var/log/mysql" 775 664 yes
 
 # === PHP ===
-ALINA_PERMISSIONS "$ALINA_USER_PHP" "$ALINA_GROUP_PHP" "server/var/log/php" 775 664
+ALINA_PERMISSIONS "$ALINA_USER_PHP" "$ALINA_GROUP_PHP" "server/var/log/php" 775 664 yes
 ALINA_PERMISSIONS "$ALINA_USER_PHP" "$ALINA_GROUP_PHP" "server/var/www"
 ALINA_PERMISSIONS "$ALINA_USER_PHP" "$ALINA_GROUP_PHP" "server/srv/alina"
 ALINA_PERMISSIONS "$ALINA_USER_PHP" "$ALINA_GROUP_PHP" "server/srv/alina_consumers"
 
 # === NGINX ===
-ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/var/log/nginx" 775 664
-ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/var/log/letsencrypt" 775 664
+ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/var/log/nginx" 775 664 yes
+ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/var/log/letsencrypt" 750 640 yes
 ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/etc/nginx"
-ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/etc/letsencrypt"
+ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/etc/letsencrypt" 750 640 yes
 ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/srv/sewa/cert005gemini"
