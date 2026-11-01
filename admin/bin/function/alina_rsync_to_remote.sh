@@ -114,7 +114,9 @@ alina_rsync_to_remote() {
     [[ $upload_count -eq 0 && $update_count -eq 0 && $delete_count -eq 0 ]] && echo "No changes to sync"
 
     echo ""
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "=================================================="
+    echo "=================================================="
+    echo "=================================================="
     echo "Files that failed/were skipped (from log) ==="
     grep -E "failed|skipped|error" "$log_file" || echo "No errors found"
     rm -f -- "$log_file"
