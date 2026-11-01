@@ -60,3 +60,22 @@ ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/var/log/letse
 ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/etc/nginx"
 ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/etc/letsencrypt" 750 640 yes
 ALINA_PERMISSIONS "$ALINA_USER_NGINX" "$ALINA_GROUP_NGINX" "server/srv/sewa/cert005gemini"
+
+# === Signaling service ===
+# Do not recursively normalize this source repository: it contains .git,
+# node_modules, and executable files whose modes must remain intact.
+ALINA_SIGNAL_DIR="$BASE_DIR/../ALINA_V/020.d"
+
+if [[ -d "$ALINA_SIGNAL_DIR" ]]; then
+    chmod 750 "$ALINA_SIGNAL_DIR"
+
+    chmod 640 \
+        "$ALINA_SIGNAL_DIR/server.js" \
+        "$ALINA_SIGNAL_DIR/package.json" \
+        "$ALINA_SIGNAL_DIR/package-lock.json" \
+        "$ALINA_SIGNAL_DIR/cert.pem"
+
+    chmod 600 "$ALINA_SIGNAL_DIR/key.pem"
+else
+    echo "WARNING: '$ALINA_SIGNAL_DIR' not found, skipped." >&2
+fi
