@@ -101,6 +101,18 @@ class FakeDocument {
 const descendants = (node) => [node, ...node.children.flatMap(descendants)];
 const flushMedia = async () => { await new Promise(resolve => setImmediate(resolve)); };
 
+test('camera catalogue exposes a non-fatal storage warning for application status', async () => {
+    const {showCatalogueWarning} = await import(await moduleUrl('state.js'));
+    const warning = new FakeNode('p');
+    showCatalogueWarning(warning, {warning: 'Camera recording storage is unavailable: /storage/cam'});
+    assert.equal(warning.hidden, false);
+    assert.equal(warning.children[0].value, 'Storage: Camera recording storage is unavailable: /storage/cam');
+    assert.equal(warning.dataset.kind, 'error');
+
+    showCatalogueWarning(warning, {warning: null});
+    assert.equal(warning.hidden, true);
+});
+
 test('talkback primes mobile Safari audio synchronously before awaiting backend authorization', async () => {
     const {createTalkClient} = await import(await moduleUrl('talk-client.js'));
     const calls = [];
@@ -525,7 +537,7 @@ test('live changes use fresh browser module cache keys', async () => {
     const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
     const live = await readFile(new URL('../js/live-form.js', import.meta.url), 'utf8');
 
-    assert.match(index, /app\.js\?v=20261016-5/);
+    assert.match(index, /app\.js\?v=20261102-1/);
     assert.match(index, /app\.css\?v=20261016-7/);
     assert.match(app, /live-form\.js\?v=20261016-5/);
     assert.match(app, /home-form\.js\?v=20261016-5/);

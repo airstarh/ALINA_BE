@@ -4,7 +4,8 @@ import {
     markActiveSection,
     SelectionGuard,
     setSectionButtonsBusy,
-} from './state.js?v=20261014-1';
+    showCatalogueWarning,
+} from './state.js?v=20261102-1';
 import {renderTree} from './tree.js?v=20261005-4';
 import {renderEditableMenu} from './menu.js?v=20261013-1';
 import {renderAccessForm} from './access-form.js?v=20261009-4';
@@ -23,6 +24,7 @@ const elements = {
     connect: document.querySelector('#connect-button'),
     reboot: document.querySelector('#reboot-button'),
     status: document.querySelector('#connection-status'),
+    warning: document.querySelector('#application-warning'),
     operationStatuses: document.querySelector('#operation-statuses'),
     dashboard: document.querySelector('#dashboard'),
     identity: document.querySelector('#camera-identity'),
@@ -539,6 +541,7 @@ const initialize = async () => {
         }
         elements.select.value = '';
         loadHome();
+        showCatalogueWarning(elements.warning, catalogue);
     } catch (error) {
         showError(error);
     } finally {

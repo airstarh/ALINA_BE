@@ -135,11 +135,76 @@ test('config_normalizes_server-side recording settings and defaults the maximum 
 
 test('config keeps the camera app available when recording storage is not mounted yet', function (): void {
     loadConfigClass();
+    $parent = tempnam(sys_get_temp_dir(), 'cam-storage-unmounted-');
+    if ($parent === false) throw new RuntimeException('could not create storage fixture');
+    $storage = $parent . '/cam';
     $fixture = validConfigFixture();
-    $fixture['record'] = ['storage' => '/camera-storage-not-mounted'];
+    $fixture['record'] = ['storage' => $storage];
     $path = configFixture($fixture);
     try {
-        assertSameValue('/camera-storage-not-mounted', Config::load($path)->recording()['storage']);
+        assertSameValue($storage, Config::load($path)->recording()['storage']);
+    } finally {
+        unlink($parent);
+        unlink($path);
+    }
+});
+
+test('config immediately creates missing recording storage recursively', function (): void {
+    loadConfigClass();
+    $root = sys_get_temp_dir() . '/cam-storage-create-' . bin2hex(random_bytes(6));
+    $storage = $root . '/nested/cam';
+    $fixture = validConfigFixture();
+    $fixture['record'] = ['storage' => $storage];
+    $path = configFixture($fixture);
+
+    try {
+        $config = Config::load($path);
+        assertTrueValue(is_dir($storage));
+        assertSameValue(null, $config->storageWarning());
+    } finally {
+        if (is_dir($storage)) rmdir($storage);
+        if (is_dir($root . '/nested')) rmdir($root . '/nested');
+        if (is_dir($root)) rmdir($root);
+        unlink($path);
+    }
+});
+
+test('config reports recording storage creation failure without stopping the app', function (): void {
+    loadConfigClass();
+    $parent = tempnam(sys_get_temp_dir(), 'cam-storage-blocked-');
+    if ($parent === false) throw new RuntimeException('could not create blocking fixture');
+    $storage = $parent . '/cam';
+    $fixture = validConfigFixture();
+    $fixture['record'] = ['storage' => $storage];
+    $path = configFixture($fixture);
+
+    try {
+        $config = Config::load($path);
+        assertSameValue('balcon', $config->defaultCameraId());
+        assertSameValue(
+            "Camera recording storage is unavailable: {$storage}",
+            $config->storageWarning()
+        );
+    } finally {
+        unlink($parent);
+        unlink($path);
+    }
+});
+
+test('config contains throwable filesystem path failures as a non-fatal warning', function (): void {
+    loadConfigClass();
+    $storage = "/tmp/cam-storage-\0-invalid";
+    $fixture = validConfigFixture();
+    $fixture['record'] = ['storage' => $storage];
+    $path = configFixture($fixture);
+
+    try {
+        $config = Config::load($path);
+        assertSameValue('balcon', $config->defaultCameraId());
+        assertSameValue(
+            "Camera recording storage is unavailable: {$storage}",
+            $config->storageWarning()
+        );
     } finally {
         unlink($path);
     }

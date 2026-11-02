@@ -54,6 +54,7 @@ final class Api
                 return $this->success([
                     'cameras' => $this->config->publicCameras(),
                     'default' => $this->config->defaultCameraId(),
+                    'warning' => $this->config->storageWarning(),
                 ]);
             }
 

@@ -62,6 +62,7 @@ declare(strict_types=1);
         <p id="connection-status" class="connection-status" role="status" aria-live="polite">
             App: Loading camera list…
         </p>
+        <p id="application-warning" class="operation-status" role="status" aria-live="polite" hidden></p>
         <div id="operation-statuses" class="operation-statuses" aria-live="polite"></div>
     </section>
 </main>
@@ -74,6 +75,6 @@ declare(strict_types=1);
     <p><a href="./dvrip-api.html">App Documentation</a></p>
 </footer>
 
-<script type="module" src="./stuff/js/app.js?v=20261016-5"></script>
+<script type="module" src="./stuff/js/app.js?v=20261102-1"></script>
 </body>
 </html>

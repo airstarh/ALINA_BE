@@ -284,11 +284,40 @@ test('api_lists_public_cameras_without_connecting', function (): void {
             'data' => [
                 'cameras' => [['id' => 'balcon', 'name' => 'Balcon', 'talkback' => true]],
                 'default' => 'balcon',
+                'warning' => null,
             ],
             'error' => null,
         ], $response['body']);
         assertSameValue(0, $calls);
     } finally {
+        unlink($path);
+    }
+});
+
+test('api exposes recording storage warning without hiding the camera catalogue', function (): void {
+    loadApiClasses();
+    $path = apiConfigFixture();
+    $parent = tempnam(sys_get_temp_dir(), 'cam-api-storage-blocked-');
+    if ($parent === false) throw new RuntimeException('could not create storage fixture');
+    $storage = $parent . '/cam';
+    $fixture = require $path;
+    $fixture['record'] = ['storage' => $storage];
+    file_put_contents($path, "<?php\nreturn " . var_export($fixture, true) . ";\n");
+
+    try {
+        $api = new Api(Config::load($path), static function (): never {
+            throw new RuntimeException('camera service must not be created');
+        });
+        $response = $api->handle(['action' => 'cameras']);
+        assertSameValue(200, $response['status']);
+        assertSameValue('balcon', $response['body']['data']['default']);
+        assertSameValue('balcon', $response['body']['data']['cameras'][0]['id']);
+        assertSameValue(
+            "Camera recording storage is unavailable: {$storage}",
+            $response['body']['data']['warning']
+        );
+    } finally {
+        unlink($parent);
         unlink($path);
     }
 });

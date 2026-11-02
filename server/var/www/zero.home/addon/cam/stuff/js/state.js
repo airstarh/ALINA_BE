@@ -4,6 +4,15 @@ export function chooseDefaultCamera(catalogue) {
     return configured ? catalogue.default : (cameras[0]?.id || '');
 }
 
+export function showCatalogueWarning(element, catalogue) {
+    const warning = typeof catalogue?.warning === 'string' && catalogue.warning !== ''
+        ? catalogue.warning
+        : null;
+    element.hidden = warning === null;
+    element.textContent = warning === null ? '' : `Storage: ${warning}`;
+    element.dataset.kind = warning === null ? 'neutral' : 'error';
+}
+
 export function defaultConnectedSection() {
     return 'live';
 }

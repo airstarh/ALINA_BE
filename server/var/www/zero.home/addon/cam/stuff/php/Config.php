@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cam;
 
 use InvalidArgumentException;
+use Throwable;
 use UnexpectedValueException;
 
 final class Config
@@ -14,6 +15,7 @@ final class Config
         private string $defaultCameraId,
         private string $configPath,
         private ?array $recording,
+        private ?string $storageWarning,
     ) {
     }
 
@@ -60,7 +62,8 @@ final class Config
             }
         }
         unset($camera);
-        return new self($cameras, $default, $path, self::normalizeRecording($data['record'] ?? null));
+        $recording = self::normalizeRecording($data['record'] ?? null);
+        return new self($cameras, $default, $path, $recording, self::initializeStorage($recording));
     }
 
     public function prepareCredentialSave(string $id): void
@@ -132,6 +135,11 @@ final class Config
     public function recording(): ?array
     {
         return $this->recording;
+    }
+
+    public function storageWarning(): ?string
+    {
+        return $this->storageWarning;
     }
 
     public function camera(string $id): array
@@ -283,5 +291,27 @@ final class Config
         }
 
         return ['storage' => rtrim($storage, '/'), 'lengthMax' => $length];
+    }
+
+    /** @param array{storage: string, lengthMax: int}|null $recording */
+    private static function initializeStorage(?array $recording): ?string
+    {
+        if ($recording === null) {
+            return null;
+        }
+
+        $storage = $recording['storage'];
+        try {
+            if (!is_dir($storage)) {
+                @mkdir($storage, 0775, true);
+            }
+            if (is_dir($storage) && is_writable($storage)) {
+                return null;
+            }
+        } catch (Throwable) {
+            // Storage is optional for the rest of the camera application.
+        }
+
+        return "Camera recording storage is unavailable: {$storage}";
     }
 }
