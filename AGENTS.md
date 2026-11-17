@@ -2,6 +2,9 @@
 
 ## Working agreement
 
+- Do not use graphical or visual-interface automation, including VNC, native desktop control, screenshots, or visual browser interaction, unless the human explicitly requests it. Prefer terminal, API, protocol, DOM/accessibility, or other non-visual tools. When a necessary step is available only through a visual interface, first give the human concise instructions and ask them to perform it; this is usually faster, clearer, and far less token-intensive.
+- If the human explicitly requests a VNC connection, use KRDC as the VNC client. Do not launch TigerVNC, Remmina, or another VNC client unless the human explicitly requests that specific client.
+
 - Never create a Git commit unless the user explicitly asks for one.
 - Do not run a JavaScript SPA build without asking the user immediately beforehand.
 - Before changing model persistence, inspect the model's `fields()`, `referencesTo()`, `hookRightBeforeSave()`, and `hookRightAfterSave()` implementations. Pass frontend model data through the established model save path instead of duplicating field filtering, relation synchronization, password processing, or other hook behavior in controllers. Missing fields must remain untouched; extra fields are restricted by the model and may be intentionally consumed by hooks.
