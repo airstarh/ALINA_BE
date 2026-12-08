@@ -2,7 +2,7 @@
 
 docker compose \
     -f dc.core.part_000.yml \
-    -f dc.dev.yml \
+    -f dc.env.dev.yml \
     run --rm \
     -v "$PWD/server/srv/alina/composer.json:/apps/composer.json:ro" \
     php-cs-fixer fix \

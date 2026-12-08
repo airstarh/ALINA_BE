@@ -5,5 +5,5 @@ docker compose \
     -f dc.core.part_001.yml \
     -f dc.mcs.videochatrooms.yml \
     -f dc.mcs.ipcameras.yml \
-    -f dc.dev.yml \
+    -f dc.env.dev.yml \
     config

@@ -303,7 +303,7 @@ Expected: both `build:vov` and `build:zero` complete successfully.
 ALINA_BE needs no local deployment step because the repository is the served tree. Restart only the long-running socket worker after backend socket changes:
 
 ```bash
-docker compose -f dc.core.part_000.yml -f dc.core.part_001.yml -f dc.dev.yml restart php82chat
+docker compose -f dc.core.part_000.yml -f dc.core.part_001.yml -f dc.env.dev.yml restart php82chat
 ```
 
 Expected: `php82chat` restarts successfully; verify the worker is healthy and the local `/ws` endpoint upgrades with HTTP 101. Ordinary PHP HTTP changes need only a repeated request.

@@ -2,7 +2,7 @@
 
 docker compose \
   -f dc.core.part_000.yml \
-  -f dc.prod.yml \
+  -f dc.env.prod.yml \
   run --rm \
   certbot \
   certonly \

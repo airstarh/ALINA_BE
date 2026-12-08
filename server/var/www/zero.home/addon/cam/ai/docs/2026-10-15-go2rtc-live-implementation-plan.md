@@ -136,7 +136,7 @@ Proxy only `location = /cam-stream/api/ws` to `go2rtc:1984`, require the auth su
 
 - [ ] **Step 5: Perform static configuration checks**
 
-Run `docker compose -f dc.core.part_000.yml -f dc.core.part_001.yml -f dc.mcs.ipcameras.yml -f dc.mcs.videochatrooms.yml -f dc.dev.yml config --quiet` and an Nginx syntax check against the composed configuration. Expected: both exit 0; no service publishes go2rtc ports.
+Run `docker compose -f dc.core.part_000.yml -f dc.core.part_001.yml -f dc.mcs.ipcameras.yml -f dc.mcs.videochatrooms.yml -f dc.env.dev.yml config --quiet` and an Nginx syntax check against the composed configuration. Expected: both exit 0; no service publishes go2rtc ports.
 
 ### Task 4: Browser MSE-over-WebSocket transport
 
