@@ -97,9 +97,9 @@ No microphone or talk audio is recorded or stored. It exists only in bounded buf
 
 ## Docker and Nginx integration
 
-Add exactly one optional Compose file, `dc.cam.yml`, defining the `alina_cam` service. It uses the existing PHP 8.2 image in which FFmpeg and FFprobe are already installed.
+Add exactly one optional Compose file, `dc.mcs.ipcameras.yml`, defining the `alina_cam` service. It uses the existing PHP 8.2 image in which FFmpeg and FFprobe are already installed.
 
-Include `dc.cam.yml` in:
+Include `dc.mcs.ipcameras.yml` in:
 
 - `admin/at/local/docker.up.sh`;
 - `admin/at/local/docker.down.sh`;

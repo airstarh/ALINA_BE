@@ -107,7 +107,7 @@ UDP. See
 [live-video.md](live-video.md).
 
 `alina_go2rtc` and the existing talkback `alina_cam` live together in optional
-`dc.cam.yml`, included by the local (`aaa`) and `bbb` start/stop scripts but not
+`dc.mcs.ipcameras.yml`, included by the local (`aaa`) and `bbb` start/stop scripts but not
 by `sss`. go2rtc has no published host port. Its WebUI, configuration, and
 mutation API remain private to the Docker network; only the token-protected MSE
 WebSocket is proxied. The old PHP/FFmpeg stream actions remain as a rollback

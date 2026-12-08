@@ -7,7 +7,7 @@ with a shared go2rtc relay. Multiple browser viewers of the same camera should
 share one upstream camera connection while the existing PTZ and talkback paths
 remain unchanged.
 
-This optional runtime is enabled only where `dc.cam.yml` is included: the local
+This optional runtime is enabled only where `dc.mcs.ipcameras.yml` is included: the local
 (`aaa`) and `bbb` profiles. The `sss` profile does not include that Compose file.
 The shared Nginx location file may contain the dormant proxy location on `sss`;
 without the optional container it has no effect unless somebody requests that
@@ -15,7 +15,7 @@ exact route.
 
 ## Runtime composition
 
-`dc.cam.yml` will contain two independent services:
+`dc.mcs.ipcameras.yml` will contain two independent services:
 
 - `cam` / `alina_cam`: the existing PHP WebSocket service for DVRIP talkback;
 - `go2rtc` / `alina_go2rtc`: pinned to `alexxit/go2rtc:1.9.14` and used only as

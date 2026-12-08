@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Add go2rtc only to optional `dc.cam.yml`, which is included by `aaa/local` and `bbb`, never by `sss`.
+- Add go2rtc only to optional `dc.mcs.ipcameras.yml`, which is included by `aaa/local` and `bbb`, never by `sss`.
 - Pin `alexxit/go2rtc:1.9.14`; do not use `latest` or `master`.
 - Keep `alina_cam` dedicated to talkback and name the new container `alina_go2rtc`.
 - Never place camera URLs or credentials in committed YAML, JavaScript, browser responses, or logs.
@@ -111,7 +111,7 @@ Expected: PASS for all valid and rejection cases.
 
 **Files:**
 - Create: `server/etc/go2rtc/go2rtc.yaml`
-- Modify: `dc.cam.yml`
+- Modify: `dc.mcs.ipcameras.yml`
 - Modify: `server/etc/nginx/conf.d/location.alina.php82`
 
 **Interfaces:**
@@ -122,7 +122,7 @@ Expected: PASS for all valid and rejection cases.
 
 Enable API/WebSocket/RTSP-input/MP4 functionality, set API base path `/cam-stream`, and disable go2rtc's RTSP output and WebRTC listeners. Leave `streams` empty and store no credentials.
 
-- [ ] **Step 2: Add `go2rtc` to `dc.cam.yml`**
+- [ ] **Step 2: Add `go2rtc` to `dc.mcs.ipcameras.yml`**
 
 Use pinned image `alexxit/go2rtc:1.9.14`, container name `alina_go2rtc`, `restart: unless-stopped`, `read_only: true`, `/tmp` tmpfs, `no-new-privileges`, dropped capabilities, a 256 MiB memory limit, only internal port 1984, the read-only config mount, and `alina_network`.
 
@@ -136,7 +136,7 @@ Proxy only `location = /cam-stream/api/ws` to `go2rtc:1984`, require the auth su
 
 - [ ] **Step 5: Perform static configuration checks**
 
-Run `docker compose -f dc.all.yml -f dc.all.php82.yml -f dc.cam.yml -f dc.all.signal.yml -f dc.dev.yml config --quiet` and an Nginx syntax check against the composed configuration. Expected: both exit 0; no service publishes go2rtc ports.
+Run `docker compose -f dc.all.yml -f dc.all.php82.yml -f dc.mcs.ipcameras.yml -f dc.all.signal.yml -f dc.dev.yml config --quiet` and an Nginx syntax check against the composed configuration. Expected: both exit 0; no service publishes go2rtc ports.
 
 ### Task 4: Browser MSE-over-WebSocket transport
 
@@ -188,7 +188,7 @@ Document the browser -> Nginx -> go2rtc -> camera path, one shared producer/many
 
 - [ ] **Step 2: Document optional deployment scope and secure boundary**
 
-Record that only `aaa/local` and `bbb` include `dc.cam.yml`; `sss` has only a dormant exact Nginx location. Explain that the WebUI/config/mutation API and host ports are not exposed.
+Record that only `aaa/local` and `bbb` include `dc.mcs.ipcameras.yml`; `sss` has only a dormant exact Nginx location. Explain that the WebUI/config/mutation API and host ports are not exposed.
 
 - [ ] **Step 3: Run final non-build verification**
 

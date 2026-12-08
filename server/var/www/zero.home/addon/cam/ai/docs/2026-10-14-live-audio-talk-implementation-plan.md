@@ -16,7 +16,7 @@
 - Do not run Docker or deployment actions as verification; provide the operational commands for the user.
 - Do not add a JavaScript build system; the add-on loads native modules directly.
 - Preserve the existing `/ws` text-chat route and `alina_php82chat` service unchanged.
-- Add only `dc.cam.yml`; include it for local and `bbb`, never `sss`.
+- Add only `dc.mcs.ipcameras.yml`; include it for local and `bbb`, never `sss`.
 - Balcon is talkback-positive; Door must not expose talkback.
 - Credentials remain server-side and audio is never recorded or stored.
 
@@ -160,7 +160,7 @@
 ### Task 7: Optional container and proxy integration
 
 **Files:**
-- Create: `dc.cam.yml`
+- Create: `dc.mcs.ipcameras.yml`
 - Modify: `admin/at/local/docker.up.sh`
 - Modify: `admin/at/local/docker.down.sh`
 - Modify: `admin/at/bbb/docker.up.sh`
@@ -171,7 +171,7 @@
 - Produces: container `alina_cam`, internal port 8081, healthcheck, and `/cam-talk` WebSocket route. The current deployment intentionally accepts valid signed tokens from every Origin.
 
 - [ ] Define `alina_cam` from the existing PHP 8.2 build with Xdebug disabled, 128 MiB limit, read-only code mounts, writable log mount, `/tmp` tmpfs, `ALINA_MODE=PROD`, existing env file, and the camera talk runner command.
-- [ ] Add exactly `-f dc.cam.yml` to the four approved local/`bbb` up/down Compose invocations; make no `sss` change.
+- [ ] Add exactly `-f dc.mcs.ipcameras.yml` to the four approved local/`bbb` up/down Compose invocations; make no `sss` change.
 - [ ] Add `/cam-talk` proxy headers, buffering disabled, bounded connect timeout, and an idle timeout consistent with the talk server; keep `/ws` unchanged.
 - [ ] Run `bash -n` on the four scripts and `git diff --check`; inspect Compose/Nginx text statically without starting or restarting containers.
 

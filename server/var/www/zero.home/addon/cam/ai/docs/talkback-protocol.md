@@ -197,7 +197,7 @@ Two independent problems were confirmed while enabling smartphone talkback:
    original talk-button tap, before token or WebSocket waits.
 2. **The phone displayed `Camera talkback origin was rejected.` after the
    restriction had been removed from source.** This message came from an old
-   resident `alina_cam` PHP process. `dc.cam.yml` bind-mounts the current PHP
+   resident `alina_cam` PHP process. `dc.mcs.ipcameras.yml` bind-mounts the current PHP
    files, but the Ratchet server loads its classes once at process startup; a
    source deployment does not reload the running process. Restart `alina_cam`
    after changing its PHP server classes:
@@ -223,6 +223,6 @@ server changes, but not for browser-only JavaScript changes.
 - DVRIP two-socket lifecycle: `stuff/php/DvripTalkSession.php`
 - DVRIP packet construction: `stuff/php/DvripTalkPacketCodec.php`
 - Service entry point: `stuff/php/talk-server.php`
-- Optional Compose service: repository root `dc.cam.yml`
+- Optional Compose service: repository root `dc.mcs.ipcameras.yml`
 - Nginx WebSocket route: `server/etc/nginx/conf.d/location.alina.php82`
 

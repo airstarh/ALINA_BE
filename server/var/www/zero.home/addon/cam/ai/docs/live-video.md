@@ -451,7 +451,7 @@ camera bit rate in disk writes, without video transcoding.
 
 ## Optional deployment and security boundary
 
-`dc.cam.yml` contains both `alina_cam` and `alina_go2rtc`. The local (`aaa`) and
+`dc.mcs.ipcameras.yml` contains both `alina_cam` and `alina_go2rtc`. The local (`aaa`) and
 `bbb` Docker start/stop scripts include this optional Compose file. The `sss`
 scripts do not include it. The shared Nginx file still contains the exact
 `/cam-stream/api/ws` location on `sss`, but it is dormant without go2rtc and the
@@ -477,6 +477,6 @@ read-only; at startup the container copies it into a private `/config` tmpfs so
 runtime stream registrations, including credential-bearing source URLs, never
 write back to the repository or survive a container recreation.
 
-For rollback, remove `dc.cam.yml` from the applicable Docker composition and
+For rollback, remove `dc.mcs.ipcameras.yml` from the applicable Docker composition and
 restore the Live page to the retained PHP `info`/`stream` actions. Do not expose
 go2rtc port 1984 directly.
