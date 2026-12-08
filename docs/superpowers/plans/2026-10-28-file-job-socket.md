@@ -97,7 +97,7 @@
 **Files:**
 - Create: `server/srv/alina/Services/FileJob/FileJobServerRunner.php`
 - Create: `server/srv/alina/program/socket/p.socket.run.php`
-- Modify: `dc.all.php82.yml`
+- Modify: `dc.core.part_001.yml`
 - Test: `server/srv/alina/tests/FileJobRunnerTest.php`
 
 **Interfaces:**

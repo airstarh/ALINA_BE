@@ -1,9 +1,9 @@
 #! /bin/bash
 
 docker compose \
-    -f dc.all.yml \
-    -f dc.all.php82.yml \
-    -f dc.all.signal.yml \
+    -f dc.core.part_000.yml \
+    -f dc.core.part_001.yml \
+    -f dc.mcs.videochatrooms.yml \
     -f dc.mcs.ipcameras.yml \
     -f dc.dev.yml \
     down

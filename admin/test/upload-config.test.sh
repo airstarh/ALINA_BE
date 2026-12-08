@@ -6,7 +6,7 @@ FPM_CONF="$ROOT_DIR/server_specific/php82/usr/local/etc/php-fpm.d/www.conf"
 PHP_INI="$ROOT_DIR/server_specific/php82/usr/local/etc/php/conf.d/99.php.ini"
 NGINX_CONF="$ROOT_DIR/server/etc/nginx/nginx.conf"
 NGINX_LOCATION="$ROOT_DIR/server/etc/nginx/conf.d/location.alina.php82"
-COMPOSE_CONF="$ROOT_DIR/dc.all.php82.yml"
+COMPOSE_CONF="$ROOT_DIR/dc.core.part_001.yml"
 
 assert_line() {
     local file="$1"

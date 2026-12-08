@@ -1,7 +1,7 @@
 #! /bin/bash
 
 docker compose \
-    -f dc.all.yml \
+    -f dc.core.part_000.yml \
     -f dc.dev.yml \
     run --rm \
     -v "$PWD/server/srv/alina/composer.json:/apps/composer.json:ro" \
