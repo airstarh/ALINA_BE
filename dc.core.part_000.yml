@@ -19,10 +19,10 @@ x-vol-nginx: &vol-nginx # PHP FAST CGI
     - ./server/var/www/certbot/:/var/www/certbot/:rw
 
 services:
-    nginx:
+    srv_alina_nginx:
         restart: unless-stopped
         env_file: _GITOUT/env/.env
-        container_name: alina_nginx
+        container_name: cnt_alina_nginx
         image: nginx:1.30.6
         command: nginx -g "daemon off;"
         volumes: *vol-nginx
