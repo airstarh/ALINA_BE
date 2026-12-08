@@ -73,7 +73,7 @@ Legacy `admin/sss.inc.sh`, `admin/bin/config/sss.sh`, legacy launchers, and `adm
 - MySQL 8 rejected `SET SESSION max_allowed_packet`; that statement was removed.
 - Missing host-side `pv` previously caused exit 127 and an empty dump.
 - Backup now uses `pv` when available and `cat` as a transparent fallback.
-- `pv`, `gzip`, and output redirection run on the host; `mysqldump` runs inside `alina_mysql`.
+- `pv`, `gzip`, and output redirection run on the host; `mysqldump` runs inside `cnt_alina_mysql`.
 - A successful real `zero` backup and gzip integrity check were performed with explicit user authorization.
 
 ## SQL history resume and 2026-10-28 chat incident

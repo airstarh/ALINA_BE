@@ -7,7 +7,7 @@ for DB in "${ALINA_BASES[@]}"; do
     echo ""
     echo ">>> $DB"
 
-    docker exec -i alina_mysql mysql \
+    docker exec -i cnt_alina_mysql mysql \
         -u root \
         -p"$MYSQL_ROOT_PASSWORD" \
         "$DB" \

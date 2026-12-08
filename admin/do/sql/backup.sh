@@ -10,7 +10,7 @@ LOC_STORAGE="${A_STORAGE}/${SUB_SQL}"
 mkdir -p "./${LOC_STORAGE}"
 
 # Increase timeout and buffer settings for large DB
-docker exec alina_mysql sh -c "
+docker exec cnt_alina_mysql sh -c "
     MYSQL_PWD='${MYSQL_ROOT_PASSWORD}' mysql -u root -e \"
         SET GLOBAL max_execution_time = 0;
         SET GLOBAL net_read_timeout = 3600;
@@ -24,7 +24,7 @@ docker exec alina_mysql sh -c "
 sleep 2
 
 DB_SIZE_BYTES="$(
-    docker exec alina_mysql sh -c \
+    docker exec cnt_alina_mysql sh -c \
         "MYSQL_PWD='${MYSQL_ROOT_PASSWORD}' mysql -u root -N -e 'SELECT SUM(data_length+index_length) FROM information_schema.tables WHERE table_schema=\"$LOC_DB\"'"
 )"
 BACKUP_FILE="./${LOC_STORAGE}/${LOC_DB}.sql.gz"
@@ -35,7 +35,7 @@ else
 fi
 
 # Dump in chunks with row-based streaming to avoid memory exhaustion
-docker exec alina_mysql sh -c "
+docker exec cnt_alina_mysql sh -c "
     MYSQL_PWD='${MYSQL_ROOT_PASSWORD}' mysqldump \
         -u root \
         --databases '$LOC_DB' \
@@ -67,7 +67,7 @@ if [ "${PIPESTATUS[0]}" -eq 0 ]; then
 else
     echo "❌ Failed to dump $LOC_DB"
     # Restore settings before exit
-    docker exec alina_mysql sh -c "
+    docker exec cnt_alina_mysql sh -c "
         MYSQL_PWD='${MYSQL_ROOT_PASSWORD}' mysql -u root -e \"
             SET GLOBAL max_execution_time = $MAX_EXECUTION_TIME_MSECS;
             SET GLOBAL net_read_timeout = 30;
@@ -81,7 +81,7 @@ else
 fi
 
 # Restore original settings
-docker exec alina_mysql sh -c "
+docker exec cnt_alina_mysql sh -c "
     MYSQL_PWD='${MYSQL_ROOT_PASSWORD}' mysql -u root -e \"
         SET GLOBAL max_execution_time = $MAX_EXECUTION_TIME_MSECS;
         SET GLOBAL net_read_timeout = 30;

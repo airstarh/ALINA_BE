@@ -6,7 +6,7 @@ LOC_STORAGE="${A_STORAGE}/${SUB_SQL}"
 BACKUP_FILE="${LOC_STORAGE}/${LOC_DB}.sql.gz"
 
 zcat "${BACKUP_FILE}" \
-    | docker exec -i alina_mysql mysql \
+    | docker exec -i cnt_alina_mysql mysql \
         --binary-mode \
         -u root \
         -p"${MYSQL_ROOT_PASSWORD}" \

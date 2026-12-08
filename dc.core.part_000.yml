@@ -46,7 +46,7 @@ services:
         restart: unless-stopped
         env_file: _GITOUT/env/.env
         image: mysql:8.4.13
-        container_name: alina_mysql
+        container_name: cnt_alina_mysql
         networks:
             - alina_network
 

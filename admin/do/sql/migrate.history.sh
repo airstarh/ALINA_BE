@@ -37,7 +37,7 @@ for DB in "${ALINA_BASES[@]}"; do
         SQL_PATH="$SQL_DIR/$SQL_FILE"
         echo "Running $SQL_FILE"
 
-        if ! docker exec -i alina_mysql mysql \
+        if ! docker exec -i cnt_alina_mysql mysql \
             -u root \
             -p"$MYSQL_ROOT_PASSWORD" \
             "$DB" \
