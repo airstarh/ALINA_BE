@@ -1,11 +1,11 @@
 services:
-    php82:
+    srv_alina_php:
         build:
             context: ./Dockerfile.d/dockerfile_cnt_alina_php
         restart: unless-stopped
         mem_limit: 768M
         env_file: _GITOUT/env/.env
-        container_name: alina_php82
+        container_name: cnt_alina_php
         extra_hosts:
             host.docker.internal: host-gateway
         expose:
