@@ -112,7 +112,7 @@ Expected: PASS for all valid and rejection cases.
 **Files:**
 - Create: `server/etc/go2rtc/go2rtc.yaml`
 - Modify: `dc.mcs.ipcameras.yml`
-- Modify: `server/etc/nginx/conf.d/location.alina.php82`
+- Modify: `server/etc/nginx/conf.d/nginx_location_alina_php.conf`
 
 **Interfaces:**
 - Consumes: internal authorization endpoint from Task 2.

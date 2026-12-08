@@ -2,10 +2,10 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-FPM_CONF="$ROOT_DIR/server_specific/php82/usr/local/etc/php-fpm.d/www.conf"
-PHP_INI="$ROOT_DIR/server_specific/php82/usr/local/etc/php/conf.d/99.php.ini"
+FPM_CONF="$ROOT_DIR/server_specific/alina_php/usr/local/etc/php-fpm.d/www.conf"
+PHP_INI="$ROOT_DIR/server_specific/alina_php/usr/local/etc/php/conf.d/99.php.ini"
 NGINX_CONF="$ROOT_DIR/server/etc/nginx/nginx.conf"
-NGINX_LOCATION="$ROOT_DIR/server/etc/nginx/conf.d/location.alina.php82"
+NGINX_LOCATION="$ROOT_DIR/server/etc/nginx/conf.d/nginx_location_alina_php.conf"
 COMPOSE_CONF="$ROOT_DIR/dc.core.part_001.yml"
 
 assert_line() {

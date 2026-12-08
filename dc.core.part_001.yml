@@ -1,7 +1,7 @@
 services:
     php82:
         build:
-            context: ./Dockerfile.d/php82
+            context: ./Dockerfile.d/dockerfile_cnt_alina_php
         restart: unless-stopped
         mem_limit: 768M
         env_file: _GITOUT/env/.env
@@ -12,8 +12,8 @@ services:
             - "9000"
         volumes:
             # php.ini
-            - ./server_specific/php82/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
-            - ./server_specific/php82/usr/local/etc/php-fpm.d/www.conf:/usr/local/etc/php-fpm.d/www.conf:ro
+            - ./server_specific/alina_php/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
+            - ./server_specific/alina_php/usr/local/etc/php-fpm.d/www.conf:/usr/local/etc/php-fpm.d/www.conf:ro
             - ./server/var/log/php/:/var/log/php/:rw
             - ./server/var/tmp/php-upload/:/var/tmp/php-upload/:rw
             # /var/www
@@ -37,7 +37,7 @@ services:
 
     php82chat:
         build:
-            context: ./Dockerfile.d/php82
+            context: ./Dockerfile.d/dockerfile_cnt_alina_php
             args:
                 INSTALL_XDEBUG: "false"
         container_name: alina_php82chat
@@ -50,7 +50,7 @@ services:
             - ALINA_MODE=PROD
         volumes:
             - ./server/srv/:/srv/:ro # Code + chat logic
-            - ./server_specific/php82/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
+            - ./server_specific/alina_php/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
             - ./server/var/log/php/:/var/log/php/:rw
         working_dir: /srv/alina
         read_only: true
@@ -74,7 +74,7 @@ services:
 
     alina_socket:
         build:
-            context: ./Dockerfile.d/php82
+            context: ./Dockerfile.d/dockerfile_cnt_alina_php
             args:
                 INSTALL_XDEBUG: "false"
         container_name: alina_socket
@@ -90,7 +90,7 @@ services:
                 condition: service_healthy
         volumes:
             - ./server/srv/:/srv/:ro
-            - ./server_specific/php82/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
+            - ./server_specific/alina_php/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
             - ./server/var/log/php/:/var/log/php/:rw
             - ./server/var/tmp/php-upload/:/var/tmp/php-upload/:rw
             - ./server/var/www/:/var/www/:rw

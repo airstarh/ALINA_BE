@@ -1,7 +1,7 @@
 services:
     cam:
         build:
-            context: ./Dockerfile.d/php82
+            context: ./Dockerfile.d/dockerfile_cnt_alina_php
             args:
                 INSTALL_XDEBUG: "false"
         container_name: alina_cam
@@ -15,7 +15,7 @@ services:
         volumes:
             - ./server/srv/:/srv/:ro
             - ./server/var/www/:/var/www/:ro
-            - ./server_specific/php82/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
+            - ./server_specific/alina_php/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
             - ./server/var/log/php/:/var/log/php/:rw
         working_dir: /srv/alina
         read_only: true

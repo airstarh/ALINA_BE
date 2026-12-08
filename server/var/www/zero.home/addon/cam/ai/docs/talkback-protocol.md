@@ -224,5 +224,5 @@ server changes, but not for browser-only JavaScript changes.
 - DVRIP packet construction: `stuff/php/DvripTalkPacketCodec.php`
 - Service entry point: `stuff/php/talk-server.php`
 - Optional Compose service: repository root `dc.mcs.ipcameras.yml`
-- Nginx WebSocket route: `server/etc/nginx/conf.d/location.alina.php82`
+- Nginx WebSocket route: `server/etc/nginx/conf.d/nginx_location_alina_php.conf`
 

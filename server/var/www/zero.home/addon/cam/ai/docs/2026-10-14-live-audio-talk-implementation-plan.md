@@ -165,7 +165,7 @@
 - Modify: `admin/at/local/docker.down.sh`
 - Modify: `admin/at/bbb/docker.up.sh`
 - Modify: `admin/at/bbb/docker.down.sh`
-- Modify: `server/etc/nginx/conf.d/location.alina.php82`
+- Modify: `server/etc/nginx/conf.d/nginx_location_alina_php.conf`
 
 **Interfaces:**
 - Produces: container `alina_cam`, internal port 8081, healthcheck, and `/cam-talk` WebSocket route. The current deployment intentionally accepts valid signed tokens from every Origin.

@@ -108,7 +108,7 @@ Include `dc.mcs.ipcameras.yml` in:
 
 Do not include it in `sss` scripts.
 
-Add a distinct same-origin WebSocket location to `server/etc/nginx/conf.d/location.alina.php82`. It must not reuse or modify the existing `/ws` text-chat route.
+Add a distinct same-origin WebSocket location to `server/etc/nginx/conf.d/nginx_location_alina_php.conf`. It must not reuse or modify the existing `/ws` text-chat route.
 
 ## Failure isolation
 

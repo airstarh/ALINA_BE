@@ -6,7 +6,7 @@ Read-only review of deployed files under `/mnt/sshfs/bbb/mnt/d1001/_docker/az/AL
 
 Concrete separate failure: deployed nginx error.log recorded `host not found in upstream "php82chat"` at 18:03:13 during stack startup. Backend names were resolved at config load, so an absent chat service could prevent the entire nginx process from starting. Embedded Docker DNS was confirmed as 127.0.0.11 in the container.
 
-Local-only fix in `server/etc/nginx/conf.d/location.alina.php82`: configure resolver 127.0.0.11 with 10-second validity and 5-second resolution timeout; use variable destinations for chat, signaling and FastCGI PHP so resolution happens at request time. No URI suffix is supplied to proxy_pass, preserving incoming request paths and query strings. The patch is intended for this Docker network; deployments outside Docker need their own resolver. A missing backend still makes its requests fail, but no longer blocks nginx configuration loading. Address refresh can have a short cache delay.
+Local-only fix in `server/etc/nginx/conf.d/nginx_location_alina_php.conf`: configure resolver 127.0.0.11 with 10-second validity and 5-second resolution timeout; use variable destinations for chat, signaling and FastCGI PHP so resolution happens at request time. No URI suffix is supplied to proxy_pass, preserving incoming request paths and query strings. The patch is intended for this Docker network; deployments outside Docker need their own resolver. A missing backend still makes its requests fail, but no longer blocks nginx configuration loading. Address refresh can have a short cache delay.
 
 Local nginx 1.20.2 syntax check and git diff check passed. Runtime routing after this change has not been exercised because no reload/restart was performed. Deploy the updated shared location, validate configuration, then reload/restart as desired and check health, page/API, /ws and signaling. Remote files remain unchanged by Codex.
 
@@ -23,7 +23,7 @@ The public URL timed out after 15 seconds from the development environment, incl
 ## Changes to deploy
 
 - `server/etc/nginx/nginx.conf`: defines a chat log format with host, path, handshake headers, HTTP/upstream status and connection/request timing. Does not log query strings, cookies or authentication headers.
-- `server/etc/nginx/conf.d/location.alina.php82`: sets WebSocket read/send inactivity limits to 3600 seconds, turns on upstream TCP keepalive, disables proxy buffering/cache, and writes `/var/log/nginx/chat.access.log`.
+- `server/etc/nginx/conf.d/nginx_location_alina_php.conf`: sets WebSocket read/send inactivity limits to 3600 seconds, turns on upstream TCP keepalive, disables proxy buffering/cache, and writes `/var/log/nginx/chat.access.log`.
 - Deploy both files together: the location references the log format defined in nginx.conf.
 - These changes apply to all sites including this shared location, and only tune `/ws`. They do not increase PHP timeouts, alter certificates, or change socket.io behavior.
 
@@ -59,7 +59,7 @@ User deployed the first pass and restarted the stack, then clarified that ordina
 
 Second-pass local changes add `/_alina/health` returning `nginx alive` without invoking PHP, and `/var/log/nginx/alina.timing.log` for ordinary page/dynamic requests. Existing access-log destinations are preserved. Static asset locations with access_log off still do not generate these timings. Query strings, credentials and bodies are omitted.
 
-Deploy these THREE files together: nginx.conf, conf.d/default.conf, and conf.d/location.alina.php82. Local `nginx -t` passed; no remote configuration changes/reloads/restarts were performed by Codex.
+Deploy these THREE files together: nginx.conf, conf.d/default.conf, and conf.d/nginx_location_alina_php.conf. Local `nginx -t` passed; no remote configuration changes/reloads/restarts were performed by Codex.
 
 When the site next fails, compare:
 
