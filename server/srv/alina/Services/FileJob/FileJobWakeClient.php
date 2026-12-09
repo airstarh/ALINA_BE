@@ -6,7 +6,7 @@ namespace alina\Services\FileJob;
 
 final class FileJobWakeClient
 {
-    public function wake(string $publicId,string $secret,string $address='tcp://alina_socket:8083'):bool
+    public function wake(string $publicId,string $secret,string $address='tcp://srv_alina_php_upload:8083'):bool
     {
         $socket=@stream_socket_client($address,$errno,$error,1.0);
         if (!is_resource($socket)) return false;

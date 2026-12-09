@@ -72,12 +72,12 @@ services:
         networks:
             - alina_network
 
-    alina_socket:
+    srv_alina_php_upload:
         build:
             context: ./Dockerfile.d/dockerfile_cnt_alina_php
             args:
                 INSTALL_XDEBUG: "false"
-        container_name: alina_socket
+        container_name: cnt_alina_php_upload
         restart: unless-stopped
         mem_limit: 512M
         cpus: "1.0"
@@ -85,9 +85,6 @@ services:
             - "8082"
             - "8083"
         env_file: _GITOUT/env/.env
-        depends_on:
-            srv_alina_mysql:
-                condition: service_healthy
         volumes:
             - ./server/srv/:/srv/:ro
             - ./server_specific/alina_php/usr/local/etc/php/conf.d/99.php.ini:/usr/local/etc/php/conf.d/99.php.ini:ro
