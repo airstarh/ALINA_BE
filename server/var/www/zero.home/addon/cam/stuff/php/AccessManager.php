@@ -201,7 +201,7 @@ final class AccessManager
         }
 
         return ['complete' => $error === null, 'applied' => $applied, 'error' => $error,
-            'message'      => $error === null ? 'All changed settings saved and checked.' : 'Some changes were not saved. ' . $error];
+            'message'      => $error      === null ? 'All changed settings saved and checked.' : 'Some changes were not saved. ' . $error];
     }
 
     private function validate(array $input, array $snapshot): array
