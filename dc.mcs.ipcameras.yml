@@ -1,5 +1,5 @@
 services:
-    cam:
+    srv_alina_cam:
         build:
             context: ./Dockerfile.d/dockerfile_cnt_alina_php
             args:
