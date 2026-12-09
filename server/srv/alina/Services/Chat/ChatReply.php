@@ -27,8 +27,8 @@ final class ChatReply
 
     public static function compose(array $parent, string $replyText): string
     {
-        $author = self::escape((string) ($parent['senderName'] ?? ''));
-        $excerpt = self::escape(mb_substr(self::ownText((string) ($parent['text'] ?? '')), 0, 150));
+        $author    = self::escape((string) ($parent['senderName'] ?? ''));
+        $excerpt   = self::escape(mb_substr(self::ownText((string) ($parent['text'] ?? '')), 0, 150));
         $timestamp = max(0, (int) ($parent['createdAt'] ?? 0));
 
         return '<div class="reply-quote" data-timestamp="' . $timestamp . '">' .

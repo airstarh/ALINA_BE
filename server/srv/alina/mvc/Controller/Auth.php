@@ -187,18 +187,18 @@ class Auth
         Data::sanitizeOutputObj($u->attributes);
         #####
         $u->attributes->roles = self::roleNames($u->attributes->rbac_user_role ?? []);
-        $vd->user = $u->attributes;
+        $vd->user             = $u->attributes;
         //$vd->sources = $u->getReferencesSources();
         AlinaEcho((new htmlAlias())->page($vd));
     }
 
     public function actionUsers($page = 1)
     {
-        $page       = max(1, (int) $page);
-        $pageSize   = 50;
-        $search     = trim((string) (Request::obj()->GET->query ?? ''));
-        $model      = new user();
-        $query      = $model->getAllWithReferencesPart1([
+        $page     = max(1, (int) $page);
+        $pageSize = 50;
+        $search   = trim((string) (Request::obj()->GET->query ?? ''));
+        $model    = new user();
+        $query    = $model->getAllWithReferencesPart1([
             ['user.is_deleted', '!=', 1],
         ]);
 
@@ -246,6 +246,7 @@ class Auth
 
         foreach ($roles as $role) {
             $name = trim((string) ($role->name ?? ''));
+
             if ($name !== '') {
                 $names[$name] = $name;
             }
@@ -260,6 +261,7 @@ class Auth
     {
         AlinaRejectIfNotAdminOrModerator();
         $id = (int) $id;
+
         if ($id < 1) {
             AlinaReject(null, 404);
         }
@@ -271,6 +273,7 @@ class Auth
 
         $userModel = new user();
         $userData  = $userModel->getOneWithReferences(['user.id' => $id]);
+
         if (empty($userData->id)) {
             AlinaReject(null, 404);
         }
@@ -281,7 +284,7 @@ class Auth
             ->orderBy('role_id', 'ASC')
             ->pluck('role_id')
             ->toArray());
-        $roles   = (new rbac_role())->q()->orderBy('id', 'ASC')->get()->map(static function ($role) {
+        $roles = (new rbac_role())->q()->orderBy('id', 'ASC')->get()->map(static function ($role) {
             return ['id' => (int) $role->id, 'name' => $role->name];
         })->values()->toArray();
 

@@ -15,9 +15,11 @@ require_once dirname(__DIR__) . '/php/DvripReader.php';
 function loadDvripClientClasses(): void
 {
     $directory = dirname(__DIR__) . '/php';
+
     foreach (['DvripClient.php'] as $file) {
         $path = $directory . '/' . $file;
-        if (!is_file($path)) {
+
+        if (! is_file($path)) {
             throw new RuntimeException("DVRIP client class {$file} does not exist");
         }
         require_once $path;
@@ -26,9 +28,9 @@ function loadDvripClientClasses(): void
 
 final class FixtureDvripTransport implements DvripTransport
 {
-    public bool $connected = false;
-    public bool $closed = false;
-    public array $writes = [];
+    public bool $connected    = false;
+    public bool $closed       = false;
+    public array $writes      = [];
     private string $responses = '';
     public bool $failNextRead = false;
 
@@ -51,13 +53,16 @@ final class FixtureDvripTransport implements DvripTransport
     {
         if ($this->failNextRead) {
             $this->failNextRead = false;
+
             throw new DvripException('transport_timeout', 'fixture timeout');
         }
+
         if (strlen($this->responses) < $length) {
             throw new DvripException('transport_eof', 'fixture response exhausted');
         }
-        $result = substr($this->responses, 0, $length);
+        $result          = substr($this->responses, 0, $length);
         $this->responses = substr($this->responses, $length);
+
         return $result;
     }
 
@@ -74,26 +79,28 @@ function responsePacket(int $session, int $messageId, array $payload, int $seque
 
 function decodedPacket(string $packet): array
 {
-    $codec = new DvripPacketCodec();
-    $header = $codec->decodeHeader(substr($packet, 0, DvripPacketCodec::HEADER_LENGTH));
+    $codec   = new DvripPacketCodec();
+    $header  = $codec->decodeHeader(substr($packet, 0, DvripPacketCodec::HEADER_LENGTH));
     $payload = $codec->decodePayload(substr($packet, DvripPacketCodec::HEADER_LENGTH));
+
     return [$header, $payload];
 }
 
 function loggedInClient(FixtureDvripTransport $transport, int $session = 26): DvripClient
 {
     $transport->queue(responsePacket($session, 1001, [
-        'Ret' => 100,
-        'SessionID' => sprintf('0x%08X', $session),
+        'Ret'           => 100,
+        'SessionID'     => sprintf('0x%08X', $session),
         'AliveInterval' => 20,
-        'DeviceType ' => 'Fixture',
+        'DeviceType '   => 'Fixture',
     ]));
     $client = new DvripClient($transport, 2_097_152, 0);
     $client->login('fixture-user', '');
+
     return $client;
 }
 
-test('dvrip_login_uses_sofia_hash_for_empty_password', function (): void {
+test('dvrip_login_uses_sofia_hash_for_empty_password', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
     loggedInClient($transport);
@@ -106,12 +113,12 @@ test('dvrip_login_uses_sofia_hash_for_empty_password', function (): void {
     assertSameValue('DVRIP-Web', $payload['LoginType']);
 });
 
-test('dvrip_login_uses_known_sofia_hash_vector', function (): void {
+test('dvrip_login_uses_known_sofia_hash_vector', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
     $transport->queue(responsePacket(26, 1001, [
-        'Ret' => 100,
-        'SessionID' => '0x0000001A',
+        'Ret'           => 100,
+        'SessionID'     => '0x0000001A',
         'AliveInterval' => 20,
     ]));
     $client = new DvripClient($transport);
@@ -120,15 +127,15 @@ test('dvrip_login_uses_known_sofia_hash_vector', function (): void {
     assertSameValue('FIfQxlXI', $payload['PassWord']);
 });
 
-test('dvrip_login_parses_session_for_generic_getter', function (): void {
+test('dvrip_login_parses_session_for_generic_getter', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $client    = loggedInClient($transport, 26);
     $transport->queue(responsePacket(26, 1043, [
-        'Ret' => 100,
-        'Name' => 'General',
+        'Ret'       => 100,
+        'Name'      => 'General',
         'SessionID' => '0x0000001A',
-        'General' => ['Language' => 'English'],
+        'General'   => ['Language' => 'English'],
     ], 1));
 
     assertSameValue(['Language' => 'English'], $client->getConfig('General'));
@@ -139,28 +146,28 @@ test('dvrip_login_parses_session_for_generic_getter', function (): void {
     assertSameValue('0x0000001A', $payload['SessionID']);
 });
 
-test('dvrip_accepts_lowercase_hex_session_in_camera_payload', function (): void {
+test('dvrip_accepts_lowercase_hex_session_in_camera_payload', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 173);
+    $client    = loggedInClient($transport, 173);
     $transport->queue(responsePacket(173, 1043, [
-        'Ret' => 100,
-        'Name' => 'NetWork.NetEmail',
-        'SessionID' => '0x000000ad',
+        'Ret'              => 100,
+        'Name'             => 'NetWork.NetEmail',
+        'SessionID'        => '0x000000ad',
         'NetWork.NetEmail' => ['Enable' => false],
     ], 1));
 
     assertSameValue(['Enable' => false], $client->getConfig('NetWork.NetEmail'));
 });
 
-test('dvrip_set_config_sends_complete_named_value_with_message_1040', function (): void {
+test('dvrip_set_config_sends_complete_named_value_with_message_1040', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
-    $value = ['Enable' => false, 'ServerName' => 'smtp.example.test', 'Port' => 25];
+    $client    = loggedInClient($transport, 26);
+    $value     = ['Enable' => false, 'ServerName' => 'smtp.example.test', 'Port' => 25];
     $transport->queue(responsePacket(26, 1041, [
-        'Ret' => 100,
-        'Name' => 'NetWork.NetEmail',
+        'Ret'       => 100,
+        'Name'      => 'NetWork.NetEmail',
         'SessionID' => '0x0000001A',
     ], 1));
 
@@ -172,19 +179,19 @@ test('dvrip_set_config_sends_complete_named_value_with_message_1040', function (
     assertSameValue($value, $payload['NetWork.NetEmail']);
 });
 
-test('dvrip_onvif_oem_save_accepts_captured_603_for_followup_verification', function (): void {
+test('dvrip_onvif_oem_save_accepts_captured_603_for_followup_verification', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $client    = loggedInClient($transport, 26);
     $transport->queue(responsePacket(26, 1041, ['Ret' => 603, 'Name' => 'OEMcfg.Correspondent', 'SessionID' => '0x0000001A'], 1));
     assertTrueValue($client->setConfig('OEMcfg.Correspondent', ['Port' => 9988]));
 });
-test('dvrip_set_config_surfaces_camera_rejection', function (): void {
+test('dvrip_set_config_surfaces_camera_rejection', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $client    = loggedInClient($transport, 26);
     $transport->queue(responsePacket(26, 1041, [
-        'Ret' => 101,
+        'Ret'  => 101,
         'Name' => 'NetWork.NetEmail',
     ], 1));
 
@@ -195,13 +202,13 @@ test('dvrip_set_config_surfaces_camera_rejection', function (): void {
     assertSameValue('device_error', $exception->publicCode());
 });
 
-test('dvrip_reboot_sends_opmachine_with_message_1450', function (): void {
+test('dvrip_reboot_sends_opmachine_with_message_1450', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $client    = loggedInClient($transport, 26);
     $transport->queue(responsePacket(26, 1451, [
-        'Ret' => 100,
-        'Name' => 'OPMachine',
+        'Ret'       => 100,
+        'Name'      => 'OPMachine',
         'SessionID' => '0x0000001A',
     ], 1));
 
@@ -213,10 +220,11 @@ test('dvrip_reboot_sends_opmachine_with_message_1450', function (): void {
     assertSameValue(['Action' => 'Reboot'], $payload['OPMachine']);
 });
 
-test('dvrip_ptz_presets_use_message_1400_and_exact_vendor_commands', function (): void {
+test('dvrip_ptz_presets_use_message_1400_and_exact_vendor_commands', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $client    = loggedInClient($transport, 26);
+
     foreach (['goto' => 'GotoPreset', 'save' => 'SetPreset', 'delete' => 'ClearPreset'] as $operation => $command) {
         $sequence = count($transport->writes);
         $transport->queue(responsePacket(26, 1401, [
@@ -232,36 +240,36 @@ test('dvrip_ptz_presets_use_message_1400_and_exact_vendor_commands', function ()
     }
 });
 
-test('dvrip_ptz_presets_reject_unknown_operations_and_nonpositive_slots', function (): void {
+test('dvrip_ptz_presets_reject_unknown_operations_and_nonpositive_slots', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
-    $written = count($transport->writes);
+    $client    = loggedInClient($transport, 26);
+    $written   = count($transport->writes);
     assertThrows(static fn () => $client->ptzPreset('tour', 1), InvalidArgumentException::class);
     assertThrows(static fn () => $client->ptzPreset('goto', 0), InvalidArgumentException::class);
     assertSameValue($written, count($transport->writes));
 });
 
-test('dvrip_mail_test_sends_current_email_config_with_message_1636', function (): void {
+test('dvrip_mail_test_sends_current_email_config_with_message_1636', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
-    $settings = [
-        'Enable' => true,
+    $client    = loggedInClient($transport, 26);
+    $settings  = [
+        'Enable'     => true,
         'MailServer' => [
             'Address' => '0x00000000', 'Anonymity' => false,
-            'Name' => 'smtp.example.test', 'Password' => 'mail-secret',
-            'Port' => 465, 'UserName' => 'camera@example.test',
+            'Name'    => 'smtp.example.test', 'Password' => 'mail-secret',
+            'Port'    => 465, 'UserName' => 'camera@example.test',
         ],
-        'UseSSL' => true,
-        'SendAddr' => 'camera@example.test',
+        'UseSSL'    => true,
+        'SendAddr'  => 'camera@example.test',
         'Recievers' => ['alerts@example.test', 'none', 'none', 'none', 'none'],
-        'Title' => 'Camera test',
-        'Schedule' => ['schedule-fixture'],
+        'Title'     => 'Camera test',
+        'Schedule'  => ['schedule-fixture'],
     ];
     $transport->queue(responsePacket(26, 1637, [
-        'Ret' => 100,
-        'Name' => 'OPMailTest',
+        'Ret'       => 100,
+        'Name'      => 'OPMailTest',
         'SessionID' => '0x0000001A',
     ], 1));
 
@@ -273,16 +281,16 @@ test('dvrip_mail_test_sends_current_email_config_with_message_1636', function ()
     assertSameValue($settings, $payload['OPMailTest']);
 });
 
-test('dvrip_ftp_test_sends_saved_ftp_config_with_message_2008', function (): void {
+test('dvrip_ftp_test_sends_saved_ftp_config_with_message_2008', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
-    $settings = [
+    $client    = loggedInClient($transport, 26);
+    $settings  = [
         'Directory' => '/camera', 'Enable' => true, 'MaxFileLen' => 128,
-        'Server' => [
+        'Server'    => [
             'Address' => '0x00000000', 'Anonymity' => false,
-            'Name' => 'ftp.example.test', 'Password' => 'fixture-secret',
-            'Port' => 21, 'UserName' => 'camera',
+            'Name'    => 'ftp.example.test', 'Password' => 'fixture-secret',
+            'Port'    => 21, 'UserName' => 'camera',
         ],
     ];
     $transport->queue(responsePacket(26, 2009, [
@@ -297,27 +305,27 @@ test('dvrip_ftp_test_sends_saved_ftp_config_with_message_2008', function (): voi
     assertSameValue($settings, $payload['OPFTPTest']);
 });
 
-test('dvrip_system_getters_use_fixed_message_ids', function (): void {
+test('dvrip_system_getters_use_fixed_message_ids', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport);
+    $client    = loggedInClient($transport);
     $transport->queue(responsePacket(26, 1021, ['Ret' => 100, 'SystemInfo' => ['SoftWareVersion' => 'fixture']], 1));
     $transport->queue(responsePacket(26, 1361, ['Ret' => 100, 'SystemFunction' => ['NetServerFunction' => []]], 2));
 
     assertSameValue(['SoftWareVersion' => 'fixture'], $client->getSystemInfo());
     assertSameValue(['NetServerFunction' => []], $client->getSystemFunction());
-    [$systemHeader] = decodedPacket($transport->writes[1]);
+    [$systemHeader]   = decodedPacket($transport->writes[1]);
     [$functionHeader] = decodedPacket($transport->writes[2]);
     assertSameValue(1020, $systemHeader['message']);
     assertSameValue(1360, $functionHeader['message']);
 });
 
-test('dvrip_info_getter_uses_message_1020_for_wifi_ap_scan', function (): void {
+test('dvrip_info_getter_uses_message_1020_for_wifi_ap_scan', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport);
+    $client    = loggedInClient($transport);
     $transport->queue(responsePacket(26, 1021, [
-        'Ret' => 100, 'Name' => 'WifiAP',
+        'Ret'    => 100, 'Name' => 'WifiAP',
         'WifiAP' => ['Numbers' => 1, 'WifiAP' => [['SSID' => 'fixture']]],
     ], 1));
 
@@ -330,11 +338,11 @@ test('dvrip_info_getter_uses_message_1020_for_wifi_ap_scan', function (): void {
     assertSameValue('WifiAP', $payload['Name']);
 });
 
-test('dvrip_login_rejects_bad_credentials', function (): void {
+test('dvrip_login_rejects_bad_credentials', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
     $transport->queue(responsePacket(0, 1001, ['Ret' => 106]));
-    $client = new DvripClient($transport);
+    $client    = new DvripClient($transport);
     $exception = assertThrows(
         static fn () => $client->login('fixture-user', 'wrong'),
         DvripException::class
@@ -342,11 +350,12 @@ test('dvrip_login_rejects_bad_credentials', function (): void {
     assertSameValue('login_rejected', $exception->publicCode());
 });
 
-test('dvrip_maps_unsupported_and_missing_config_codes', function (): void {
+test('dvrip_maps_unsupported_and_missing_config_codes', static function (): void {
     loadDvripClientClasses();
+
     foreach ([605 => 'device_unsupported', 607 => 'device_config_missing'] as $ret => $code) {
         $transport = new FixtureDvripTransport();
-        $client = loggedInClient($transport);
+        $client    = loggedInClient($transport);
         $transport->queue(responsePacket(26, 1043, ['Ret' => $ret, 'Name' => 'Unknown'], 1));
         $exception = assertThrows(
             static fn () => $client->getConfig('Unknown'),
@@ -356,10 +365,10 @@ test('dvrip_maps_unsupported_and_missing_config_codes', function (): void {
     }
 });
 
-test('dvrip_rejects_mismatched_command_response', function (): void {
+test('dvrip_rejects_mismatched_command_response', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport);
+    $client    = loggedInClient($transport);
     $transport->queue(responsePacket(26, 1043, ['Ret' => 100, 'Other' => []], 1));
     $exception = assertThrows(
         static fn () => $client->getConfig('General'),
@@ -368,24 +377,24 @@ test('dvrip_rejects_mismatched_command_response', function (): void {
     assertSameValue('protocol_command', $exception->publicCode());
 });
 
-test('dvrip_closes_transport_after_protocol_error', function (): void {
+test('dvrip_closes_transport_after_protocol_error', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport);
+    $client    = loggedInClient($transport);
     $transport->queue(responsePacket(26, 1043, ['Ret' => 100, 'Other' => []], 1));
     assertThrows(static fn () => $client->getConfig('General'), DvripException::class);
     assertTrueValue($transport->closed);
 });
 
-test('dvrip_rejects_mismatched_response_header_identity', function (): void {
+test('dvrip_rejects_mismatched_response_header_identity', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $client    = loggedInClient($transport, 26);
     $transport->queue(responsePacket(999, 9999, [
-        'Ret' => 100,
-        'Name' => 'General',
+        'Ret'       => 100,
+        'Name'      => 'General',
         'SessionID' => '0x0000001A',
-        'General' => [],
+        'General'   => [],
     ], 777));
     $exception = assertThrows(
         static fn () => $client->getConfig('General'),
@@ -394,10 +403,10 @@ test('dvrip_rejects_mismatched_response_header_identity', function (): void {
     assertSameValue('protocol_identity', $exception->publicCode());
 });
 
-test('dvrip_keeps_session_after_device_config_missing', function (): void {
+test('dvrip_keeps_session_after_device_config_missing', static function (): void {
     loadDvripClientClasses();
     $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $client    = loggedInClient($transport, 26);
     $transport->queue(responsePacket(26, 1043, ['Ret' => 607, 'Name' => 'NetWork'], 1));
     assertThrows(static fn () => $client->getConfig('NetWork'), DvripException::class);
     $transport->queue(responsePacket(26, 1043, [
@@ -406,10 +415,10 @@ test('dvrip_keeps_session_after_device_config_missing', function (): void {
     assertSameValue(['Mirror' => false], $client->getConfig('Camera'));
 });
 
-test('dvrip_reauthenticates_after_transport_timeout', function (): void {
+test('dvrip_reauthenticates_after_transport_timeout', static function (): void {
     loadDvripClientClasses();
-    $transport = new FixtureDvripTransport();
-    $client = loggedInClient($transport, 26);
+    $transport               = new FixtureDvripTransport();
+    $client                  = loggedInClient($transport, 26);
     $transport->failNextRead = true;
     assertThrows(static fn () => $client->getConfig('NetWork'), DvripException::class);
     $transport->queue(responsePacket(27, 1001, [

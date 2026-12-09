@@ -16,7 +16,8 @@ function talkHeader(string $packet): array
         'Cmarker/Cversion/x2/Vsession/Vsequence/x2/vmessage/Vlength',
         substr($packet, 0, DvripPacketCodec::HEADER_LENGTH)
     );
-    if (!is_array($values)) {
+
+    if (! is_array($values)) {
         throw new RuntimeException('could not decode talk packet header');
     }
 
@@ -31,8 +32,8 @@ function talkResponsePacket(
     string $name = 'OPTalk',
 ): array {
     $payload = json_encode([
-        'Name' => $name,
-        'Ret' => $ret,
+        'Name'      => $name,
+        'Ret'       => $ret,
         'SessionID' => sprintf('0x%08x', $session),
     ], JSON_THROW_ON_ERROR) . "\n\0";
     $header = pack('CCx2VVx2vV', 0xff, 1, $session, $sequence, $message, strlen($payload));
@@ -40,10 +41,10 @@ function talkResponsePacket(
     return [$header, $payload];
 }
 
-test('talk claim matches the captured Balcon OPTalk format', function (): void {
-    $codec = new DvripTalkPacketCodec();
-    $packet = $codec->claim(0xc4, 7);
-    $header = talkHeader($packet);
+test('talk claim matches the captured Balcon OPTalk format', static function (): void {
+    $codec   = new DvripTalkPacketCodec();
+    $packet  = $codec->claim(0xc4, 7);
+    $header  = talkHeader($packet);
     $payload = (new DvripPacketCodec())->decodePayload(substr($packet, DvripPacketCodec::HEADER_LENGTH));
 
     assertSameValue(0xff, $header['marker']);
@@ -59,12 +60,12 @@ test('talk claim matches the captured Balcon OPTalk format', function (): void {
     assertSameValue(0, $payload['OPTalk']['Channel']);
 });
 
-test('talk control matches the captured Balcon Start and Stop format', function (): void {
+test('talk control matches the captured Balcon Start and Stop format', static function (): void {
     $codec = new DvripTalkPacketCodec();
 
     foreach (['Start', 'Stop'] as $action) {
-        $packet = $codec->control(0xc4, 0, $action);
-        $header = talkHeader($packet);
+        $packet  = $codec->control(0xc4, 0, $action);
+        $header  = talkHeader($packet);
         $payload = (new DvripPacketCodec())->decodePayload(
             substr($packet, DvripPacketCodec::HEADER_LENGTH)
         );
@@ -79,11 +80,11 @@ test('talk control matches the captured Balcon Start and Stop format', function 
     }
 });
 
-test('talk audio frame uses the captured media prefix and 320 byte payload', function (): void {
-    $codec = new DvripTalkPacketCodec();
-    $alaw = str_repeat("\x55", 320);
-    $packet = $codec->audio(0xc4, 9, $alaw);
-    $header = talkHeader($packet);
+test('talk audio frame uses the captured media prefix and 320 byte payload', static function (): void {
+    $codec   = new DvripTalkPacketCodec();
+    $alaw    = str_repeat("\x55", 320);
+    $packet  = $codec->audio(0xc4, 9, $alaw);
+    $header  = talkHeader($packet);
     $payload = substr($packet, DvripPacketCodec::HEADER_LENGTH);
 
     assertSameValue(0x0598, $header['message']);
@@ -92,19 +93,20 @@ test('talk audio frame uses the captured media prefix and 320 byte payload', fun
     assertSameValue($alaw, substr($payload, 8));
 });
 
-test('talk audio frame rejects anything other than 320 A-law bytes', function (): void {
+test('talk audio frame rejects anything other than 320 A-law bytes', static function (): void {
     $codec = new DvripTalkPacketCodec();
+
     foreach ([319, 321] as $length) {
         $error = assertThrows(
-            fn (): string => $codec->audio(0xc4, 0, str_repeat("\x55", $length)),
+            static fn (): string => $codec->audio(0xc4, 0, str_repeat("\x55", $length)),
             InvalidArgumentException::class
         );
         assertSameValue('Talk audio frames must contain exactly 320 G.711 A-law bytes.', $error->getMessage());
     }
 });
 
-test('talk response accepts the Balcon reply sequence one after the claim request', function (): void {
-    $codec = new DvripTalkPacketCodec();
+test('talk response accepts the Balcon reply sequence one after the claim request', static function (): void {
+    $codec              = new DvripTalkPacketCodec();
     [$header, $payload] = talkResponsePacket(0xc4, 8, 0x059b);
 
     $response = $codec->response($header, $payload, 0xc4, 7);
@@ -113,8 +115,9 @@ test('talk response accepts the Balcon reply sequence one after the claim reques
     assertSameValue('OPTalk', $response['Name']);
 });
 
-test('talk response rejects mismatched identity and camera rejection', function (): void {
+test('talk response rejects mismatched identity and camera rejection', static function (): void {
     $codec = new DvripTalkPacketCodec();
+
     foreach ([
         talkResponsePacket(0xc5, 7, 0x059b),
         talkResponsePacket(0xc4, 9, 0x059b),
@@ -123,29 +126,29 @@ test('talk response rejects mismatched identity and camera rejection', function 
         talkResponsePacket(0xc4, 7, 0x059b, 100, 'Other'),
     ] as [$header, $payload]) {
         assertThrows(
-            fn (): array => $codec->response($header, $payload, 0xc4, 7),
+            static fn (): array => $codec->response($header, $payload, 0xc4, 7),
             DvripException::class
         );
     }
 });
 
-test('talk control response accepts captured Start and Stop sequence variants', function (): void {
+test('talk control response accepts captured Start and Stop sequence variants', static function (): void {
     $codec = new DvripTalkPacketCodec();
 
     foreach ([0, 1] as $sequence) {
         [$header, $payload] = talkResponsePacket(0xc4, $sequence, 0x0597);
-        $response = $codec->controlResponse($header, $payload, 0xc4, 0);
+        $response           = $codec->controlResponse($header, $payload, 0xc4, 0);
         assertSameValue(100, $response['Ret']);
     }
 });
 
-test('talk response rejects an oversized declared payload before decoding it', function (): void {
-    $codec = new DvripTalkPacketCodec(64);
+test('talk response rejects an oversized declared payload before decoding it', static function (): void {
+    $codec       = new DvripTalkPacketCodec(64);
     [, $payload] = talkResponsePacket(0xc4, 7, 0x059b);
-    $header = pack('CCx2VVx2vV', 0xff, 1, 0xc4, 7, 0x059b, 65);
+    $header      = pack('CCx2VVx2vV', 0xff, 1, 0xc4, 7, 0x059b, 65);
 
     assertThrows(
-        fn (): array => $codec->response($header, $payload, 0xc4, 7),
+        static fn (): array => $codec->response($header, $payload, 0xc4, 7),
         DvripException::class
     );
 });

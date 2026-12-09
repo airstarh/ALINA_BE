@@ -14,6 +14,7 @@ function assertSameValue(mixed $expected, mixed $actual, string $message = ''): 
 {
     if ($expected !== $actual) {
         $detail = $message !== '' ? $message . ': ' : '';
+
         throw new RuntimeException(
             $detail . 'expected ' . var_export($expected, true)
             . ', got ' . var_export($actual, true)
@@ -23,7 +24,7 @@ function assertSameValue(mixed $expected, mixed $actual, string $message = ''): 
 
 function assertTrueValue(bool $condition, string $message = ''): void
 {
-    if (!$condition) {
+    if (! $condition) {
         throw new RuntimeException($message !== '' ? $message : 'condition is false');
     }
 }
@@ -32,8 +33,9 @@ function assertThrows(callable $callback, string $exceptionClass): Throwable
 {
     try {
         $callback();
-    } catch (Throwable $exception) {
-        if (!$exception instanceof $exceptionClass) {
+    }
+    catch (Throwable $exception) {
+        if (! $exception instanceof $exceptionClass) {
             throw new RuntimeException(
                 'expected ' . $exceptionClass . ', got ' . $exception::class,
                 previous: $exception
@@ -47,7 +49,7 @@ function assertThrows(callable $callback, string $exceptionClass): Throwable
 }
 
 $requested = array_slice($argv, 1);
-$files = $requested === []
+$files     = $requested === []
     ? glob(__DIR__ . '/*.test.php') ?: []
     : array_map(
         static fn (string $file): string => str_contains($file, '/')
@@ -63,11 +65,13 @@ foreach ($files as $file) {
 }
 
 $failures = 0;
+
 foreach ($tests as $name => $callback) {
     try {
         $callback();
         fwrite(STDOUT, "PASS {$name}\n");
-    } catch (Throwable $exception) {
+    }
+    catch (Throwable $exception) {
         $failures++;
         fwrite(STDERR, "FAIL {$name}: {$exception->getMessage()}\n");
     }

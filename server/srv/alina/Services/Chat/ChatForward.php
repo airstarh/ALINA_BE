@@ -15,10 +15,15 @@ final class ChatForward
 
     public static function compose(array $source): string
     {
-        $text = (string) ($source['text'] ?? '');
+        $text    = (string) ($source['text'] ?? '');
         $forward = self::parts($text);
-        if ($forward !== null) $text = $forward['text'];
-        else $text = ChatReply::ownText($text);
+
+        if ($forward !== null) {
+            $text = $forward['text'];
+        }
+        else {
+            $text = ChatReply::ownText($text);
+        }
 
         return '<div class="forward-quote" data-channel="' . self::escape((string) ($source['channel'] ?? '')) .
             '" data-message-id="' . max(1, (int) ($source['id'] ?? 0)) .
@@ -29,11 +34,14 @@ final class ChatForward
 
     public static function parts(string $text): ?array
     {
-        if (preg_match(self::PATTERN, $text, $match) !== 1) return null;
+        if (preg_match(self::PATTERN, $text, $match) !== 1) {
+            return null;
+        }
+
         return [
             'channel' => $match[1], 'messageId' => (int) $match[2], 'timestamp' => (int) $match[3],
-            'author' => html_entity_decode($match[4], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-            'text' => html_entity_decode($match[5], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            'author'  => html_entity_decode($match[4], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            'text'    => html_entity_decode($match[5], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         ];
     }
 

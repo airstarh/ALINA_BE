@@ -17,15 +17,15 @@ class chat extends _BaseAlinaModel
         $now = self::nowMilliseconds();
 
         return [
-            'id' => [],
-            'origin' => [],
-            'channel_name_pseudo_id' => [],
-            'chat_name_human' => [],
-            'is_anion_allowed' => ['default' => 1],
+            'id'                       => [],
+            'origin'                   => [],
+            'channel_name_pseudo_id'   => [],
+            'chat_name_human'          => [],
+            'is_anion_allowed'         => ['default' => 1],
             'is_confirmation_required' => ['default' => 0],
             'discussion_of_message_id' => ['default' => null],
-            'created_at' => ['default' => $now],
-            'updated_at' => ['default' => $now],
+            'created_at'               => ['default' => $now],
+            'updated_at'               => ['default' => $now],
         ];
     }
 
@@ -45,16 +45,17 @@ class chat extends _BaseAlinaModel
     public function insertDiscussion(string $origin, string $channel, string $name, int $messageId): stdClass
     {
         $now = self::nowMilliseconds();
-        $id = $this->q(-1)->insertGetId([
-            'origin' => $origin,
-            'channel_name_pseudo_id' => $channel,
-            'chat_name_human' => $name,
-            'is_anion_allowed' => 1,
+        $id  = $this->q(-1)->insertGetId([
+            'origin'                   => $origin,
+            'channel_name_pseudo_id'   => $channel,
+            'chat_name_human'          => $name,
+            'is_anion_allowed'         => 1,
             'is_confirmation_required' => 0,
             'discussion_of_message_id' => $messageId,
-            'created_at' => $now,
-            'updated_at' => $now,
+            'created_at'               => $now,
+            'updated_at'               => $now,
         ]);
+
         return $this->q()->where('id', '=', $id)->first();
     }
 
@@ -69,14 +70,14 @@ class chat extends _BaseAlinaModel
     public function insertForChannel(string $origin, string $channel, string $name, bool $anonymousAllowed = true, bool $confirmationRequired = false): stdClass
     {
         $now = self::nowMilliseconds();
-        $id = $this->q(-1)->insertGetId([
-            'origin' => $origin,
-            'channel_name_pseudo_id' => $channel,
-            'chat_name_human' => $name,
-            'is_anion_allowed' => (int) $anonymousAllowed,
+        $id  = $this->q(-1)->insertGetId([
+            'origin'                   => $origin,
+            'channel_name_pseudo_id'   => $channel,
+            'chat_name_human'          => $name,
+            'is_anion_allowed'         => (int) $anonymousAllowed,
             'is_confirmation_required' => (int) $confirmationRequired,
-            'created_at' => $now,
-            'updated_at' => $now,
+            'created_at'               => $now,
+            'updated_at'               => $now,
         ]);
 
         return $this->q()->where('id', '=', $id)->first();
@@ -126,7 +127,7 @@ class chat extends _BaseAlinaModel
 
     public function searchRows(string $origin, string $senderId, string $query, int $limit): array
     {
-        $pattern = '%' . addcslashes($query, '%_\\') . '%';
+        $pattern   = '%' . addcslashes($query, '%_\\') . '%';
         $aggregate = Dal::table('chat_message')
             ->join('chat_user', 'chat_user.id', '=', 'chat_message.chat_user_id')
             ->select('chat_message.chat_id')
@@ -157,7 +158,7 @@ class chat extends _BaseAlinaModel
 
     private function directoryQuery(string $origin, string $senderType, string $senderId, bool $participated): Builder
     {
-        $query = Dal::table('chat')->where('chat.origin', '=', $origin);
+        $query         = Dal::table('chat')->where('chat.origin', '=', $origin);
         $participation = static function (Builder $messages) use ($senderType, $senderId): void {
             $messages
                 ->selectRaw('1')
@@ -175,11 +176,13 @@ class chat extends _BaseAlinaModel
                 ->where('pinned_user.user_type', '=', $senderType)
                 ->where('pinned_user.user_id', '=', $senderId);
         };
+
         if ($senderType === 'user') {
             return $participated
-                ? $query->where(fn (Builder $mine) => $mine->whereExists($participation)->orWhereExists($pin))
+                ? $query->where(static fn (Builder $mine) => $mine->whereExists($participation)->orWhereExists($pin))
                 : $query->whereNotExists($participation)->whereNotExists($pin);
         }
+
         return $participated ? $query->whereExists($participation) : $query->whereNotExists($participation);
     }
 
@@ -189,7 +192,7 @@ class chat extends _BaseAlinaModel
             ->where('id', '=', $chatId)
             ->update([
                 'chat_name_human' => $name,
-                'updated_at' => $updatedAt,
+                'updated_at'      => $updatedAt,
             ]);
 
         return $this->q()->where('id', '=', $chatId)->first();
@@ -201,7 +204,7 @@ class chat extends _BaseAlinaModel
             ->where('id', '=', $chatId)
             ->update([
                 'is_anion_allowed' => $allowed ? 1 : 0,
-                'updated_at' => $updatedAt,
+                'updated_at'       => $updatedAt,
             ]);
 
         return $this->q()->where('id', '=', $chatId)->first();
@@ -213,7 +216,7 @@ class chat extends _BaseAlinaModel
             ->where('id', '=', $chatId)
             ->update([
                 'is_confirmation_required' => $required ? 1 : 0,
-                'updated_at' => $updatedAt,
+                'updated_at'               => $updatedAt,
             ]);
 
         return $this->q()->where('id', '=', $chatId)->first();

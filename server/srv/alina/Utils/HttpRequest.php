@@ -283,7 +283,7 @@ class HttpRequest
 
         do {
             ++$this->attempt;
-            $this->ch = null;
+            $this->ch           = null;
             $max_execution_time = ini_get('max_execution_time');
             $CURLOPT_TIMEOUT    = $max_execution_time / $this->attemptMax - $this->attemptMax;
             #####

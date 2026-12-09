@@ -25,6 +25,7 @@ final class Go2rtcClient
         if (preg_match('/^alina-[a-z][a-z0-9_-]*$/D', $name) !== 1) {
             throw new InvalidArgumentException('Camera relay name is invalid.');
         }
+
         if ($source === '') {
             throw new InvalidArgumentException('Camera relay source is required.');
         }
@@ -43,29 +44,38 @@ final class Go2rtcClient
         );
 
         $lock = @fopen(sys_get_temp_dir() . '/alina-go2rtc-' . hash('sha256', $name) . '.lock', 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
-            if (is_resource($lock)) fclose($lock);
+
+        if ($lock === false || ! flock($lock, LOCK_EX)) {
+            if (is_resource($lock)) {
+                fclose($lock);
+            }
+
             throw new RuntimeException('Camera relay is unavailable.');
         }
 
         try {
             $response = $this->call('GET', $lookupUrl);
-            $status = is_array($response) ? ($response['status'] ?? null) : null;
+            $status   = is_array($response) ? ($response['status'] ?? null) : null;
+
             if (is_int($status) && $status >= 200 && $status < 300) {
                 return;
             }
+
             if ($status !== 404) {
                 throw new RuntimeException('Relay lookup failed.');
             }
 
             $response = $this->call('PUT', $createUrl);
-            $status = is_array($response) ? ($response['status'] ?? null) : null;
-            if (!is_int($status) || $status < 200 || $status >= 300) {
+            $status   = is_array($response) ? ($response['status'] ?? null) : null;
+
+            if (! is_int($status) || $status < 200 || $status >= 300) {
                 throw new RuntimeException('Relay creation failed.');
             }
-        } catch (Throwable) {
+        }
+        catch (Throwable) {
             throw new RuntimeException('Camera relay is unavailable.');
-        } finally {
+        }
+        finally {
             flock($lock, LOCK_UN);
             fclose($lock);
         }
@@ -83,18 +93,20 @@ final class Go2rtcClient
     {
         $context = stream_context_create([
             'http' => [
-                'method' => $method,
-                'timeout' => $timeout,
+                'method'        => $method,
+                'timeout'       => $timeout,
                 'ignore_errors' => true,
-                'header' => "Connection: close\r\n",
+                'header'        => "Connection: close\r\n",
             ],
         ]);
-        $body = @file_get_contents($url, false, $context);
+        $body    = @file_get_contents($url, false, $context);
         $headers = $http_response_header ?? [];
-        $status = null;
+        $status  = null;
+
         if (isset($headers[0]) && preg_match('/^HTTP\/\S+\s+(\d{3})\b/', $headers[0], $matches) === 1) {
             $status = (int) $matches[1];
         }
+
         if ($body === false || $status === null) {
             throw new RuntimeException('Relay request failed.');
         }

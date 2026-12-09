@@ -11,13 +11,18 @@ final class TalkSessionRegistry
 
     public function acquire(string $cameraId, object $owner): bool
     {
-        if (isset($this->owners[$cameraId])) return false;
+        if (isset($this->owners[$cameraId])) {
+            return false;
+        }
         $this->owners[$cameraId] = $owner;
+
         return true;
     }
 
     public function release(string $cameraId, object $owner): void
     {
-        if (($this->owners[$cameraId] ?? null) === $owner) unset($this->owners[$cameraId]);
+        if (($this->owners[$cameraId] ?? null) === $owner) {
+            unset($this->owners[$cameraId]);
+        }
     }
 }

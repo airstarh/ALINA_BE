@@ -11,7 +11,7 @@ class chat_like extends _BaseAlinaModel
     public function fields(): array
     {
         return [
-            'id' => [], 'chat_message_id' => [], 'chat_user_id' => [], 'reaction' => [],
+            'id'         => [], 'chat_message_id' => [], 'chat_user_id' => [], 'reaction' => [],
             'created_at' => [], 'updated_at' => [],
         ];
     }

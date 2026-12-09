@@ -36,23 +36,35 @@ final class VideoTranscoder
     public function parseProbe(string $json): array
     {
         $data = json_decode($json, true);
+
         if (! is_array($data)) {
             throw new InvalidArgumentException('Invalid ffprobe response.');
         }
 
-        $streams = is_array($data['streams'] ?? null) ? $data['streams'] : [];
-        $video = null;
+        $streams  = is_array($data['streams'] ?? null) ? $data['streams'] : [];
+        $video    = null;
         $hasAudio = false;
+
         foreach ($streams as $stream) {
-            if (! is_array($stream)) continue;
-            if (($stream['codec_type'] ?? null) === 'video' && $video === null) $video = $stream;
-            if (($stream['codec_type'] ?? null) === 'audio') $hasAudio = true;
+            if (! is_array($stream)) {
+                continue;
+            }
+
+            if (($stream['codec_type'] ?? null) === 'video' && $video === null) {
+                $video = $stream;
+            }
+
+            if (($stream['codec_type'] ?? null) === 'audio') {
+                $hasAudio = true;
+            }
         }
+
         if ($video === null) {
             throw new InvalidArgumentException('The uploaded file contains no video stream.');
         }
 
         $duration = (float) ($data['format']['duration'] ?? $video['duration'] ?? 0);
+
         if (! is_finite($duration) || $duration <= 0) {
             throw new InvalidArgumentException('The video duration is unavailable.');
         }
@@ -68,6 +80,7 @@ final class VideoTranscoder
             '-i', $source,
             '-map', '0:v:0',
         ];
+
         if ($hasAudio) {
             $command = [...$command, '-map', '0:a?'];
         }
@@ -97,9 +110,11 @@ final class VideoTranscoder
         }
 
         $latest = null;
+
         if (preg_match_all('/(?:^|\R)(?:out_time_us|out_time_ms)=([0-9]+)(?:\R|$)/', $output, $matches)) {
             $latest = (int) end($matches[1]);
         }
+
         if ($latest === null || $duration <= 0) {
             return max(0, min(99, $previous));
         }
@@ -112,7 +127,7 @@ final class VideoTranscoder
     /** @return array{resource: resource, stdout: resource, stderr: resource} */
     public function start(string $source, string $output, bool $hasAudio): array
     {
-        $pipes = [];
+        $pipes   = [];
         $process = proc_open(
             $this->command($source, $output, $hasAudio),
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
@@ -121,6 +136,7 @@ final class VideoTranscoder
             null,
             ['bypass_shell' => true],
         );
+
         if (! is_resource($process)) {
             throw new RuntimeException('Unable to start video conversion.');
         }
@@ -134,9 +150,12 @@ final class VideoTranscoder
 
     private function run(array $command): ProcessResult
     {
-        $pipes = [];
-        $process = proc_open($command, [0=>['pipe','r'], 1=>['pipe','w'], 2=>['pipe','w']], $pipes, null, null, ['bypass_shell'=>true]);
-        if (! is_resource($process)) throw new RuntimeException('Unable to start media inspection.');
+        $pipes   = [];
+        $process = proc_open($command, [0 => ['pipe','r'], 1 => ['pipe','w'], 2 => ['pipe','w']], $pipes, null, null, ['bypass_shell' => true]);
+
+        if (! is_resource($process)) {
+            throw new RuntimeException('Unable to start media inspection.');
+        }
         fclose($pipes[0]);
         $stdout = stream_get_contents($pipes[1]);
         $stderr = stream_get_contents($pipes[2]);

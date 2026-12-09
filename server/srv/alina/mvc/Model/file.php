@@ -6,8 +6,8 @@ use alina\GlobalRequestStorage;
 
 class file extends _BaseAlinaModel
 {
-    public $table       = 'file';
-    public $sortDefault = [['created_at', 'DESC'], ['id', 'DESC']];
+    public $table        = 'file';
+    public $sortDefault  = [['created_at', 'DESC'], ['id', 'DESC']];
     public $addAuditInfo = true;
 
     public function fields()
@@ -37,7 +37,7 @@ class file extends _BaseAlinaModel
                 'default' => CurrentUser::obj()->id(),
             ],
             'created_at' => [],
-            'order' => [
+            'order'      => [
                 'default' => 0,
             ],
         ];

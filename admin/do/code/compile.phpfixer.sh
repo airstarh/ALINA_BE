@@ -6,6 +6,7 @@ docker compose \
     run --rm \
     -v "$PWD/server/srv/alina/composer.json:/apps/composer.json:ro" \
     srv_alina_php_cs_fixer \
+        fix \
         server/srv/alina_consumers \
         server/srv/alina \
         server/var/www \

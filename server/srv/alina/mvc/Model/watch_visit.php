@@ -12,7 +12,7 @@ class watch_visit extends _BaseAlinaModel
     public function fields()
     {
         #####
-        $Request = Request::obj();
+        $Request     = Request::obj();
         $requestData = Data::sanitizeForStorage((object) [
             'GET'     => $Request->GET,
             'POST'    => $Request->POST,

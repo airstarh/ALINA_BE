@@ -18,8 +18,8 @@ final class LiveStream
 
     public function assertRuntimeAvailable(): void
     {
-        if (!is_executable($this->ffmpeg) || !is_executable($this->ffprobe)
-            || !function_exists('proc_open')) {
+        if (! is_executable($this->ffmpeg) || ! is_executable($this->ffprobe)
+                                           || ! function_exists('proc_open')) {
             throw new RuntimeException('FFmpeg/FFprobe is unavailable in the PHP runtime.');
         }
     }
@@ -43,12 +43,12 @@ final class LiveStream
 
     public function streamCommand(string $cameraId, string $codec, bool $audio = false): array
     {
-        if (!in_array($codec, ['h264', 'hevc'], true)) {
+        if (! in_array($codec, ['h264', 'hevc'], true)) {
             throw new InvalidArgumentException('This camera video codec is not supported.');
         }
 
         $transport = $this->transport($cameraId);
-        $command = [
+        $command   = [
             $this->ffmpeg,
             '-nostdin',
             '-hide_banner',
@@ -57,41 +57,60 @@ final class LiveStream
             '-timeout', '5000000',
             '-fflags', '+genpts',
         ];
+
         if ($transport === 'udp') {
             array_push(
                 $command,
-                '-max_delay', '100000',
-                '-reorder_queue_size', '16'
+                '-max_delay',
+                '100000',
+                '-reorder_queue_size',
+                '16'
             );
         }
         array_push(
             $command,
-            '-i', $this->rtspUrl($cameraId),
-            '-map', '0:v:0',
-            '-c:v', 'copy',
+            '-i',
+            $this->rtspUrl($cameraId),
+            '-map',
+            '0:v:0',
+            '-c:v',
+            'copy',
         );
+
         if ($audio) {
             array_push(
                 $command,
-                '-map', '0:a:0?',
-                '-c:a', 'aac',
-                '-profile:a', 'aac_low',
-                '-ac', '1',
-                '-ar', '48000',
-                '-b:a', '64k'
+                '-map',
+                '0:a:0?',
+                '-c:a',
+                'aac',
+                '-profile:a',
+                'aac_low',
+                '-ac',
+                '1',
+                '-ar',
+                '48000',
+                '-b:a',
+                '64k'
             );
-        } else {
+        }
+        else {
             $command[] = '-an';
         }
+
         if ($codec === 'hevc') {
             array_push($command, '-tag:v', 'hvc1');
         }
         array_push(
             $command,
-            '-movflags', 'frag_keyframe+empty_moov+default_base_moof',
-            '-frag_duration', '100000',
-            '-flush_packets', '1',
-            '-f', 'mp4',
+            '-movflags',
+            'frag_keyframe+empty_moov+default_base_moof',
+            '-frag_duration',
+            '100000',
+            '-flush_packets',
+            '1',
+            '-f',
+            'mp4',
             'pipe:1'
         );
 
@@ -101,6 +120,7 @@ final class LiveStream
     public function relayName(string $cameraId): string
     {
         $this->camera($cameraId);
+
         if (preg_match('/^[a-z][a-z0-9_-]*$/D', $cameraId) !== 1) {
             throw new InvalidArgumentException('Camera identifier is invalid.');
         }
@@ -116,14 +136,15 @@ final class LiveStream
     public function lockKey(string $cameraId): string
     {
         $camera = $this->camera($cameraId);
+
         return hash('sha256', $cameraId . "\0" . $camera['host']);
     }
 
     private function rtspUrl(string $cameraId): string
     {
-        $camera = $this->camera($cameraId);
+        $camera      = $this->camera($cameraId);
         $credentials = $camera['access']['credentials']['rtsp'] ?? $camera['dvrip'];
-        $port = $camera['access']['ports']['rtsp'] ?? 554;
+        $port        = $camera['access']['ports']['rtsp']       ?? 554;
 
         return 'rtsp://'
             . rawurlencode($credentials['username'])
@@ -144,6 +165,7 @@ final class LiveStream
     private function camera(string $cameraId): array
     {
         $camera = $this->config->camera($cameraId);
+
         if (filter_var($camera['host'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
             throw new RuntimeException('The configured camera address is invalid.');
         }

@@ -9,9 +9,11 @@ use Cam\DvripReader;
 function loadCameraServiceClasses(): void
 {
     $directory = dirname(__DIR__) . '/php';
+
     foreach (['DvripException.php', 'DvripReader.php', 'ExtendedEditorDefinitions.php', 'NetworkServiceEditor.php', 'CameraService.php'] as $file) {
         $path = $directory . '/' . $file;
-        if (!is_file($path)) {
+
+        if (! is_file($path)) {
             throw new RuntimeException("Camera service class {$file} does not exist");
         }
         require_once $path;
@@ -20,78 +22,89 @@ function loadCameraServiceClasses(): void
 
 function fixtureCameraService(?object &$reader = null, array $cameraSettings = []): CameraService
 {
-    $reader = new class implements DvripReader {
-        public array $calls = [];
-        public array $configValues = [];
-        public array $configErrors = [];
-        public array $systemInfo = [];
+    $reader = new class () implements DvripReader {
+        public array $calls          = [];
+        public array $configValues   = [];
+        public array $configErrors   = [];
+        public array $systemInfo     = [];
         public array $systemFunction = [];
-        public array $infoValues = [];
-        public bool $persistWrites = true;
-        public array $testMailCalls = [];
-        public array $testFtpCalls = [];
+        public array $infoValues     = [];
+        public bool $persistWrites   = true;
+        public array $testMailCalls  = [];
+        public array $testFtpCalls   = [];
         public bool $ftpTestAccepted = true;
         public array $ptzPresetCalls = [];
 
         public function getConfig(string $command): mixed
         {
             $this->calls[] = $command;
+
             if (isset($this->configErrors[$command])) {
                 throw $this->configErrors[$command];
             }
+
             return $this->configValues[$command] ?? [];
         }
 
         public function setConfig(string $command, mixed $value): bool
         {
             $this->calls[] = ['set', $command, $value];
+
             if ($this->persistWrites) {
                 $this->configValues[$command] = $value;
             }
+
             return true;
         }
 
         public function getSystemInfo(): array
         {
             $this->calls[] = 'SystemInfo';
+
             return $this->systemInfo;
         }
 
         public function getInfo(string $command): mixed
         {
             $this->calls[] = ['info', $command];
+
             return $this->infoValues[$command] ?? null;
         }
 
         public function getSystemFunction(): array
         {
             $this->calls[] = 'SystemFunction';
+
             return $this->systemFunction;
         }
 
         public function testMail(array $settings): bool
         {
-            $this->calls[] = 'OPMailTest';
+            $this->calls[]         = 'OPMailTest';
             $this->testMailCalls[] = $settings;
+
             return true;
         }
 
         public function testFtp(array $settings): bool
         {
-            $this->calls[] = 'OPFTPTest';
+            $this->calls[]        = 'OPFTPTest';
             $this->testFtpCalls[] = $settings;
+
             return $this->ftpTestAccepted;
         }
 
         public function reboot(): bool
         {
             $this->calls[] = 'Reboot';
+
             return true;
         }
 
         public function ptzPreset(string $operation, int $preset): bool
         {
             $this->ptzPresetCalls[] = [$operation, $preset];
+
             return true;
         }
 
@@ -99,16 +112,17 @@ function fixtureCameraService(?object &$reader = null, array $cameraSettings = [
         {
         }
     };
+
     return new CameraService($reader, 'balcon', 'Balcon', $cameraSettings);
 }
 
-test('camera_service_exposes_only_live_advertised_ptz_controls', function (): void {
+test('camera_service_exposes_only_live_advertised_ptz_controls', static function (): void {
     loadCameraServiceClasses();
     $service = fixtureCameraService($reader);
     assertSameValue(false, $service->ptzCapabilities()['available']);
 
     $reader->systemFunction = ['OtherFunction' => [
-        'SupportPTZDirectionControl' => true,
+        'SupportPTZDirectionControl'   => true,
         'SupportSetPTZPresetAttribute' => true,
     ]];
     $capabilities = $service->ptzCapabilities();
@@ -118,14 +132,14 @@ test('camera_service_exposes_only_live_advertised_ptz_controls', function (): vo
     assertSameValue(['up', 'up-right', 'right', 'down-right', 'down', 'down-left', 'left', 'up-left'], $capabilities['directions']);
 });
 
-test('camera_service_validates_and_dispatches_ptz_movement_and_presets', function (): void {
+test('camera_service_validates_and_dispatches_ptz_movement_and_presets', static function (): void {
     loadCameraServiceClasses();
-    $pulses = [];
+    $pulses  = [];
     $service = fixtureCameraService($reader, ['host' => '192.0.2.10', 'dvrip' => [
         'port' => 34567, 'username' => 'admin', 'password' => 'secret',
     ]]);
     $reader->systemFunction = ['OtherFunction' => [
-        'SupportPTZDirectionControl' => true,
+        'SupportPTZDirectionControl'   => true,
         'SupportSetPTZPresetAttribute' => true,
     ]];
     $service = new CameraService($reader, 'balcon', 'Balcon', [
@@ -149,25 +163,33 @@ test('camera_service_validates_and_dispatches_ptz_movement_and_presets', functio
     assertSameValue(1, count($reader->ptzPresetCalls));
 });
 
-test('camera_service_rejects_ptz_commands_when_motor_capability_is_absent', function (): void {
+test('camera_service_rejects_ptz_commands_when_motor_capability_is_absent', static function (): void {
     loadCameraServiceClasses();
-    $called = false;
+    $called  = false;
     $service = fixtureCameraService($reader);
-    $service = new CameraService($reader, 'door', 'Door', [], null,
-        static function () use (&$called): void { $called = true; });
+    $service = new CameraService(
+        $reader,
+        'door',
+        'Door',
+        [],
+        null,
+        static function () use (&$called): void {
+            $called = true;
+        }
+    );
     assertThrows(static fn () => $service->ptzCommand([
         'operation' => 'move', 'direction' => 'left', 'speed' => 'low', 'durationMs' => 180,
     ]), InvalidArgumentException::class);
     assertSameValue(false, $called);
 });
 
-test('camera_service_passes_per_camera_sound_fallback_to_human_detection_editor', function (): void {
+test('camera_service_passes_per_camera_sound_fallback_to_human_detection_editor', static function (): void {
     loadCameraServiceClasses();
     $service = fixtureCameraService($reader, ['alarm_sound' => [
         'supported' => true, 'options' => [524 => 'Bell Alarm'],
     ]]);
     $reader->configValues['Detect.HumanDetection'] = [[
-        'Enable' => true, 'PushInterval' => 3000, 'ShowRule' => 0, 'ShowTrack' => 0,
+        'Enable'  => true, 'PushInterval' => 3000, 'ShowRule' => 0, 'ShowTrack' => 0,
         'PedRule' => [['Enable' => true, 'RuleType' => 1]],
     ]];
     $reader->configValues['Detect.MotionDetect.[0]'] = ['EventHandler' => [
@@ -177,7 +199,7 @@ test('camera_service_passes_per_camera_sound_fallback_to_human_detection_editor'
     assertSameValue('Bell Alarm', $model['fields']['soundType']['optionLabels']['524']);
 });
 
-test('camera_service_lists_exact_safe_sections', function (): void {
+test('camera_service_lists_exact_safe_sections', static function (): void {
     loadCameraServiceClasses();
     $service = fixtureCameraService();
     assertSameValue(
@@ -190,14 +212,14 @@ test('camera_service_lists_exact_safe_sections', function (): void {
     );
 });
 
-test('camera_service_reboots_camera', function (): void {
+test('camera_service_reboots_camera', static function (): void {
     loadCameraServiceClasses();
     $service = fixtureCameraService($reader);
     assertSameValue(['accepted' => true], $service->reboot());
     assertSameValue(['Reboot'], $reader->calls);
 });
 
-test('camera_service_rejects_arbitrary_section', function (): void {
+test('camera_service_rejects_arbitrary_section', static function (): void {
     loadCameraServiceClasses();
     $service = fixtureCameraService($reader);
     assertThrows(
@@ -207,9 +229,9 @@ test('camera_service_rejects_arbitrary_section', function (): void {
     assertSameValue([], $reader->calls);
 });
 
-test('camera_service_maps_section_to_verified_getter', function (): void {
+test('camera_service_maps_section_to_verified_getter', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                         = fixtureCameraService($reader);
     $reader->configValues['NetWork'] = ['NetDNS' => ['Address' => '192.0.2.53']];
     assertSameValue(
         ['NetDNS' => ['Address' => '192.0.2.53']],
@@ -218,12 +240,12 @@ test('camera_service_maps_section_to_verified_getter', function (): void {
     assertSameValue(['NetWork'], $reader->calls);
 });
 
-test('camera_service_returns_sanitized_wifi_access_points', function (): void {
+test('camera_service_returns_sanitized_wifi_access_points', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                      = fixtureCameraService($reader);
     $reader->infoValues['WifiAP'] = [
         'Numbers' => 2,
-        'WifiAP' => [
+        'WifiAP'  => [
             ['SSID' => 'q001', 'Auth' => 'WPA2PSK', 'EncrypType' => 'AES', 'Channel' => 8, 'NetType' => 'Infra', 'RSSI' => 'VeryGood'],
             ['SSID' => '', 'Auth' => 'WPA2PSK', 'EncrypType' => 'AES', 'Channel' => 9, 'NetType' => 'Infra', 'RSSI' => 'Good'],
         ],
@@ -237,28 +259,28 @@ test('camera_service_returns_sanitized_wifi_access_points', function (): void {
     assertSameValue([['info', 'WifiAP']], $reader->calls);
 });
 
-test('camera_service_sanitizes_status_and_nested_secrets', function (): void {
+test('camera_service_sanitizes_status_and_nested_secrets', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service            = fixtureCameraService($reader);
     $reader->systemInfo = [
         'SoftWareVersion' => 'fixture-version',
-        'SerialNo' => 'fixture-serial',
-        'Password' => 'hidden',
-        'Nested' => [
-            'passwd' => 'hidden',
-            'Pwd' => 'hidden',
-            'AccessToken' => 'hidden',
+        'SerialNo'        => 'fixture-serial',
+        'Password'        => 'hidden',
+        'Nested'          => [
+            'passwd'       => 'hidden',
+            'Pwd'          => 'hidden',
+            'AccessToken'  => 'hidden',
             'ClientSecret' => 'hidden',
-            'WifiKey' => 'hidden',
-            'Keys' => 'hidden-wifi-key',
-            'UserName' => 'operator',
-            'ServerAddr' => '192.0.2.25',
-            'Email' => 'operator@example.test',
-            'StreamURI' => 'rtsp://operator:hidden@192.0.2.25/live',
-            'Address' => 'rtsp://operator:hidden@192.0.2.25/live',
-            'Items' => ['rtsp://operator:hidden@192.0.2.25/live'],
-            'StreamURL' => 'http://192.0.2.25/live?password=hidden&token=also-hidden&quality=3',
-            'ApiKey' => 'hidden',
+            'WifiKey'      => 'hidden',
+            'Keys'         => 'hidden-wifi-key',
+            'UserName'     => 'operator',
+            'ServerAddr'   => '192.0.2.25',
+            'Email'        => 'operator@example.test',
+            'StreamURI'    => 'rtsp://operator:hidden@192.0.2.25/live',
+            'Address'      => 'rtsp://operator:hidden@192.0.2.25/live',
+            'Items'        => ['rtsp://operator:hidden@192.0.2.25/live'],
+            'StreamURL'    => 'http://192.0.2.25/live?password=hidden&token=also-hidden&quality=3',
+            'ApiKey'       => 'hidden',
         ],
     ];
 
@@ -289,25 +311,25 @@ test('camera_service_sanitizes_status_and_nested_secrets', function (): void {
     assertSameValue('fixture-serial', $status['system']['SerialNo']);
 });
 
-test('camera_service_preserves_lists_and_scalar_types', function (): void {
+test('camera_service_preserves_lists_and_scalar_types', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                         = fixtureCameraService($reader);
     $reader->configValues['General'] = [
         'Enabled' => true,
-        'Count' => 3,
-        'Ratio' => 1.5,
-        'Value' => null,
-        'Items' => ['one', 2, false],
+        'Count'   => 3,
+        'Ratio'   => 1.5,
+        'Value'   => null,
+        'Items'   => ['one', 2, false],
     ];
     assertSameValue($reader->configValues['General'], $service->config('general'));
 });
 
-test('camera_service_all_isolates_unsupported_and_timeout_sections', function (): void {
+test('camera_service_all_isolates_unsupported_and_timeout_sections', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                         = fixtureCameraService($reader);
     $reader->configValues['General'] = ['Language' => 'English'];
     $reader->configErrors['NetWork'] = new DvripException('device_config_missing', 'missing');
-    $reader->configErrors['Camera'] = new DvripException('transport_timeout', 'timeout');
+    $reader->configErrors['Camera']  = new DvripException('transport_timeout', 'timeout');
 
     $all = $service->all();
     assertSameValue(true, $all['general']['ok']);
@@ -319,47 +341,47 @@ test('camera_service_all_isolates_unsupported_and_timeout_sections', function ()
     assertSameValue(true, $all['detection']['ok']);
 });
 
-test('camera_service_returns_current_smtp_password_in_editable_model', function (): void {
+test('camera_service_returns_current_smtp_password_in_editable_model', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                                  = fixtureCameraService($reader);
     $reader->configValues['NetWork.NetEmail'] = smtpFixture();
 
     assertSameValue([
-        'enable' => false,
-        'server' => 'smtp.example.test',
-        'port' => 25,
-        'username' => 'camera@example.test',
-        'password' => 'keep-me',
-        'useSsl' => 0,
+        'enable'      => false,
+        'server'      => 'smtp.example.test',
+        'port'        => 25,
+        'username'    => 'camera@example.test',
+        'password'    => 'keep-me',
+        'useSsl'      => 0,
         'sendAddress' => 'camera@example.test',
-        'recipients' => ['alerts@example.test', 'none', 'none', 'none', 'none'],
-        'title' => 'Camera alert',
+        'recipients'  => ['alerts@example.test', 'none', 'none', 'none', 'none'],
+        'title'       => 'Camera alert',
     ], $service->smtp());
 });
 
-test('camera_service_tests_current_smtp_settings_without_saving_them', function (): void {
+test('camera_service_tests_current_smtp_settings_without_saving_them', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                                  = fixtureCameraService($reader);
     $reader->configValues['NetWork.NetEmail'] = smtpFixture();
-    $reader->systemFunction = ['OtherFunction' => ['SupportMailTest' => true]];
+    $reader->systemFunction                   = ['OtherFunction' => ['SupportMailTest' => true]];
 
     assertSameValue(['accepted' => true], $service->testSmtp());
     assertSameValue(['SystemFunction', 'NetWork.NetEmail', 'OPMailTest'], $reader->calls);
     assertSameValue([[
-        'Enable' => false,
+        'Enable'     => false,
         'MailServer' => smtpFixture()['MailServer'],
-        'UseSSL' => 0,
-        'SendAddr' => 'camera@example.test',
-        'Recievers' => ['alerts@example.test', 'none', 'none', 'none', 'none'],
-        'Schedule' => ['schedule-fixture'],
-        'Title' => 'Camera alert',
+        'UseSSL'     => 0,
+        'SendAddr'   => 'camera@example.test',
+        'Recievers'  => ['alerts@example.test', 'none', 'none', 'none', 'none'],
+        'Schedule'   => ['schedule-fixture'],
+        'Title'      => 'Camera alert',
     ]], $reader->testMailCalls);
     assertSameValue([], array_filter($reader->calls, 'is_array'));
 });
 
-test('camera_service_refuses_smtp_test_when_camera_does_not_advertise_support', function (): void {
+test('camera_service_refuses_smtp_test_when_camera_does_not_advertise_support', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                = fixtureCameraService($reader);
     $reader->systemFunction = ['OtherFunction' => ['SupportMailTest' => false]];
 
     $exception = assertThrows(static fn () => $service->testSmtp(), DvripException::class);
@@ -367,28 +389,28 @@ test('camera_service_refuses_smtp_test_when_camera_does_not_advertise_support', 
     assertSameValue(['SystemFunction'], $reader->calls);
 });
 
-test('camera_service_tests_saved_ftp_settings_without_saving_them', function (): void {
+test('camera_service_tests_saved_ftp_settings_without_saving_them', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service  = fixtureCameraService($reader);
     $settings = [
         'Directory' => '/camera', 'Enable' => true, 'MaxFileLen' => 128,
-        'Server' => [
+        'Server'    => [
             'Address' => '0x00000000', 'Anonymity' => false,
-            'Name' => 'ftp.example.test', 'Password' => 'fixture-secret',
-            'Port' => 21, 'UserName' => 'camera',
+            'Name'    => 'ftp.example.test', 'Password' => 'fixture-secret',
+            'Port'    => 21, 'UserName' => 'camera',
         ],
     ];
     $reader->configValues['NetWork.NetFTP'] = $settings;
-    $reader->systemFunction = ['OtherFunction' => ['SupportFTPTest' => true]];
+    $reader->systemFunction                 = ['OtherFunction' => ['SupportFTPTest' => true]];
 
     assertSameValue(['accepted' => true], $service->testFtp());
     assertSameValue(['SystemFunction', 'NetWork.NetFTP', 'OPFTPTest'], $reader->calls);
     assertSameValue([$settings], $reader->testFtpCalls);
 });
 
-test('camera_service_refuses_ftp_test_without_advertised_support', function (): void {
+test('camera_service_refuses_ftp_test_without_advertised_support', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                = fixtureCameraService($reader);
     $reader->systemFunction = ['OtherFunction' => ['SupportFTPTest' => false]];
 
     $exception = assertThrows(static fn () => $service->testFtp(), DvripException::class);
@@ -396,16 +418,16 @@ test('camera_service_refuses_ftp_test_without_advertised_support', function (): 
     assertSameValue(['SystemFunction'], $reader->calls);
 });
 
-test('camera_service_reports_rejected_ftp_test_distinctly', function (): void {
+test('camera_service_reports_rejected_ftp_test_distinctly', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
-    $reader->systemFunction = ['OtherFunction' => ['SupportFTPTest' => true]];
+    $service                                = fixtureCameraService($reader);
+    $reader->systemFunction                 = ['OtherFunction' => ['SupportFTPTest' => true]];
     $reader->configValues['NetWork.NetFTP'] = [
         'Directory' => '/camera', 'Enable' => true, 'MaxFileLen' => 128,
-        'Server' => [
+        'Server'    => [
             'Address' => '0x00000000', 'Anonymity' => false,
-            'Name' => 'ftp.example.test', 'Password' => 'fixture-secret',
-            'Port' => 21, 'UserName' => 'camera',
+            'Name'    => 'ftp.example.test', 'Password' => 'fixture-secret',
+            'Port'    => 21, 'UserName' => 'camera',
         ],
     ];
     $reader->ftpTestAccepted = false;
@@ -414,21 +436,21 @@ test('camera_service_reports_rejected_ftp_test_distinctly', function (): void {
     assertSameValue('ftp_test_failed', $exception->publicCode());
 });
 
-test('camera_service_smtp_update_clears_empty_password_and_preserves_unedited_fields', function (): void {
+test('camera_service_smtp_update_clears_empty_password_and_preserves_unedited_fields', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                                  = fixtureCameraService($reader);
     $reader->configValues['NetWork.NetEmail'] = smtpFixture();
 
     $result = $service->updateSmtp([
-        'enable' => true,
-        'server' => 'mail.example.test',
-        'port' => 587,
-        'username' => 'mailer',
-        'password' => '',
-        'useSsl' => 1,
+        'enable'      => true,
+        'server'      => 'mail.example.test',
+        'port'        => 587,
+        'username'    => 'mailer',
+        'password'    => '',
+        'useSsl'      => 1,
         'sendAddress' => 'camera@example.test',
-        'recipients' => ['one@example.test', 'two@example.test'],
-        'title' => 'Balcon alert',
+        'recipients'  => ['one@example.test', 'two@example.test'],
+        'title'       => 'Balcon alert',
     ]);
 
     $write = $reader->calls[1];
@@ -444,41 +466,41 @@ test('camera_service_smtp_update_clears_empty_password_and_preserves_unedited_fi
     assertSameValue(['NetWork.NetEmail', $reader->calls[1], 'NetWork.NetEmail'], $reader->calls);
 });
 
-test('camera_service_smtp_update_rejects_invalid_input_before_write', function (): void {
+test('camera_service_smtp_update_rejects_invalid_input_before_write', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                                  = fixtureCameraService($reader);
     $reader->configValues['NetWork.NetEmail'] = smtpFixture();
 
     assertThrows(static fn () => $service->updateSmtp([
-        'enable' => true,
-        'server' => '',
-        'port' => 70000,
-        'username' => '',
-        'password' => '',
-        'useSsl' => 0,
+        'enable'      => true,
+        'server'      => '',
+        'port'        => 70000,
+        'username'    => '',
+        'password'    => '',
+        'useSsl'      => 0,
         'sendAddress' => '',
-        'recipients' => [],
-        'title' => '',
+        'recipients'  => [],
+        'title'       => '',
     ]), InvalidArgumentException::class);
     assertSameValue([], $reader->calls);
 });
 
-test('camera_service_smtp_update_rejects_readback_mismatch', function (): void {
+test('camera_service_smtp_update_rejects_readback_mismatch', static function (): void {
     loadCameraServiceClasses();
-    $service = fixtureCameraService($reader);
+    $service                                  = fixtureCameraService($reader);
     $reader->configValues['NetWork.NetEmail'] = smtpFixture();
-    $reader->persistWrites = false;
+    $reader->persistWrites                    = false;
 
     $exception = assertThrows(static fn () => $service->updateSmtp([
-        'enable' => false,
-        'server' => 'other.example.test',
-        'port' => 25,
-        'username' => 'camera@example.test',
-        'password' => '',
-        'useSsl' => 0,
+        'enable'      => false,
+        'server'      => 'other.example.test',
+        'port'        => 25,
+        'username'    => 'camera@example.test',
+        'password'    => '',
+        'useSsl'      => 0,
         'sendAddress' => 'camera@example.test',
-        'recipients' => ['alerts@example.test'],
-        'title' => 'Camera alert',
+        'recipients'  => ['alerts@example.test'],
+        'title'       => 'Camera alert',
     ]), DvripException::class);
     assertSameValue('write_verification_failed', $exception->publicCode());
 });
@@ -486,19 +508,19 @@ test('camera_service_smtp_update_rejects_readback_mismatch', function (): void {
 function smtpFixture(): array
 {
     return [
-        'Enable' => false,
+        'Enable'     => false,
         'MailServer' => [
-            'Address' => '0x00000000',
+            'Address'   => '0x00000000',
             'Anonymity' => false,
-            'Name' => 'smtp.example.test',
-            'Password' => 'keep-me',
-            'Port' => 25,
-            'UserName' => 'camera@example.test',
+            'Name'      => 'smtp.example.test',
+            'Password'  => 'keep-me',
+            'Port'      => 25,
+            'UserName'  => 'camera@example.test',
         ],
         'Recievers' => ['alerts@example.test', 'none', 'none', 'none', 'none'],
-        'Schedule' => ['schedule-fixture'],
-        'SendAddr' => 'camera@example.test',
-        'Title' => 'Camera alert',
-        'UseSSL' => 0,
+        'Schedule'  => ['schedule-fixture'],
+        'SendAddr'  => 'camera@example.test',
+        'Title'     => 'Camera alert',
+        'UseSSL'    => 0,
     ];
 }

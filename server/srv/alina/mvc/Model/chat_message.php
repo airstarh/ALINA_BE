@@ -14,12 +14,12 @@ class chat_message extends _BaseAlinaModel
     public function fields(): array
     {
         return [
-            'id' => [],
-            'chat_id' => [],
-            'chat_user_id' => [],
-            'sender_type' => [],
-            'message_text' => [],
-            'created_at' => ['default' => self::nowMilliseconds()],
+            'id'                => [],
+            'chat_id'           => [],
+            'chat_user_id'      => [],
+            'sender_type'       => [],
+            'message_text'      => [],
+            'created_at'        => ['default' => self::nowMilliseconds()],
             'client_message_id' => [],
         ];
     }
@@ -34,7 +34,10 @@ class chat_message extends _BaseAlinaModel
     public function latestForChat(int $chatId, int $limit, ?int $beforeMessageId = null): array
     {
         $query = $this->withChatUser()->where('chat_message.chat_id', '=', $chatId);
-        if ($beforeMessageId !== null) $query->where('chat_message.id', '<', $beforeMessageId);
+
+        if ($beforeMessageId !== null) {
+            $query->where('chat_message.id', '<', $beforeMessageId);
+        }
 
         return $query
             ->orderBy('chat_message.id', 'DESC')
@@ -92,11 +95,11 @@ class chat_message extends _BaseAlinaModel
     public function insertMessage(int $chatId, array $message): stdClass
     {
         $id = $this->q(-1)->insertGetId([
-            'chat_id' => $chatId,
-            'chat_user_id' => $message['chatUserId'],
-            'sender_type' => $message['senderType'],
-            'message_text' => $message['text'],
-            'created_at' => $message['createdAt'],
+            'chat_id'           => $chatId,
+            'chat_user_id'      => $message['chatUserId'],
+            'sender_type'       => $message['senderType'],
+            'message_text'      => $message['text'],
+            'created_at'        => $message['createdAt'],
             'client_message_id' => $message['clientMessageId'],
         ]);
 
@@ -143,11 +146,16 @@ class chat_message extends _BaseAlinaModel
     public function pruneChat(int $chatId, int $maximum = 1000): int
     {
         $room = Dal::table('chat')->where('id', '=', $chatId)->first();
+
         if ($room !== null && $room->discussion_of_message_id !== null) {
-            $seedId = $this->q()->where('chat_id', '=', $chatId)->orderBy('id')->value('id');
+            $seedId           = $this->q()->where('chat_id', '=', $chatId)->orderBy('id')->value('id');
             $oldestResponseId = $this->q()->where('chat_id', '=', $chatId)->where('id', '!=', $seedId)
                 ->orderBy('id', 'DESC')->offset($maximum - 2)->limit(1)->value('id');
-            if ($oldestResponseId === null) return 0;
+
+            if ($oldestResponseId === null) {
+                return 0;
+            }
+
             return $this->q(-1)->where('chat_id', '=', $chatId)->where('id', '!=', $seedId)
                 ->where('is_pinned', '=', 0)->where('id', '<', $oldestResponseId)->delete();
         }
@@ -172,9 +180,13 @@ class chat_message extends _BaseAlinaModel
 
     public function deleteParticipant(int $chatId, string $senderType, string $senderId): int
     {
-        $types = $senderType === 'user' ? ['user', 'user_service'] : ['guest', 'user_service'];
+        $types      = $senderType === 'user' ? ['user', 'user_service'] : ['guest', 'user_service'];
         $chatUserId = Dal::table('chat_user')->where('user_type', '=', $senderType)->where('user_id', '=', $senderId)->value('id');
-        if ($chatUserId === null) return 0;
+
+        if ($chatUserId === null) {
+            return 0;
+        }
+
         return $this->q(-1)
             ->where('chat_id', '=', $chatId)
             ->whereIn('sender_type', $types)

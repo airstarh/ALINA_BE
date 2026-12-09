@@ -61,13 +61,13 @@ final class DatabaseFileJobStorage implements FileJobStorage
             }
 
             Dal::table('file_job')->where('id', '=', $row->id)->update([
-                'status' => 'processing',
-                'worker_id' => $workerId,
+                'status'      => 'processing',
+                'worker_id'   => $workerId,
                 'lease_until' => $now + $leaseSeconds,
-                'started_at' => $row->started_at ?? $now,
-                'updated_at' => $now,
-                'attempts' => ((int) $row->attempts) + 1,
-                'error' => null,
+                'started_at'  => $row->started_at ?? $now,
+                'updated_at'  => $now,
+                'attempts'    => ((int) $row->attempts) + 1,
+                'error'       => null,
             ]);
 
             return Dal::table('file_job')->where('id', '=', $row->id)->first();
@@ -77,9 +77,9 @@ final class DatabaseFileJobStorage implements FileJobStorage
     public function claimNext(string $workerId, int $now, int $leaseSeconds): ?object
     {
         $candidate = Dal::table('file_job')
-            ->where(function ($query) use ($now): void {
+            ->where(static function ($query) use ($now): void {
                 $query->where('status', '=', 'queued')
-                    ->orWhere(function ($expired) use ($now): void {
+                    ->orWhere(static function ($expired) use ($now): void {
                         $expired->where('status', '=', 'processing')->where('lease_until', '<', $now);
                     });
             })
@@ -99,9 +99,9 @@ final class DatabaseFileJobStorage implements FileJobStorage
             ->where('status', '=', 'processing')
             ->where('worker_id', '=', $workerId)
             ->update([
-                'progress' => Dal::raw('GREATEST(`progress`, ' . $progress . ')'),
+                'progress'    => Dal::raw('GREATEST(`progress`, ' . $progress . ')'),
                 'lease_until' => $now + $leaseSeconds,
-                'updated_at' => $now,
+                'updated_at'  => $now,
             ]) === 1;
     }
 
@@ -112,36 +112,37 @@ final class DatabaseFileJobStorage implements FileJobStorage
             ->where('status', '=', 'processing')
             ->where('worker_id', '=', $workerId)
             ->update([
-                'status' => 'completed',
-                'progress' => 100,
+                'status'      => 'completed',
+                'progress'    => 100,
                 'lease_until' => null,
-                'worker_id' => null,
+                'worker_id'   => null,
                 'finished_at' => $now,
-                'updated_at' => $now,
+                'updated_at'  => $now,
             ]) === 1;
     }
 
     public function retryOrFail(int $jobId, string $workerId, string $publicError, string $privateError, int $now, int $maxAttempts): string
     {
-        return Dal::connection()->transaction(function () use ($jobId, $workerId, $publicError, $privateError, $now, $maxAttempts): string {
+        return Dal::connection()->transaction(static function () use ($jobId, $workerId, $publicError, $privateError, $now, $maxAttempts): string {
             $row = Dal::table('file_job')->where('id', '=', $jobId)->where('worker_id', '=', $workerId)->lockForUpdate()->first();
+
             if ($row === null || $row->status !== 'processing') {
                 return 'ignored';
             }
 
-            $retry = (int) $row->attempts < $maxAttempts;
-            $status = $retry ? 'queued' : 'failed';
-            $payload = self::payload($row);
+            $retry                    = (int) $row->attempts < $maxAttempts;
+            $status                   = $retry ? 'queued' : 'failed';
+            $payload                  = self::payload($row);
             $payload['private_error'] = mb_substr($privateError, 0, 8000);
 
             Dal::table('file_job')->where('id', '=', $jobId)->update([
-                'status' => $status,
-                'error' => $retry ? null : mb_substr($publicError, 0, 2000),
-                'payload' => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-                'worker_id' => null,
+                'status'      => $status,
+                'error'       => $retry ? null : mb_substr($publicError, 0, 2000),
+                'payload'     => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                'worker_id'   => null,
                 'lease_until' => null,
                 'finished_at' => $retry ? null : $now,
-                'updated_at' => $now,
+                'updated_at'  => $now,
             ]);
 
             return $status;
@@ -151,15 +152,15 @@ final class DatabaseFileJobStorage implements FileJobStorage
     public static function safeSnapshotFromRow(object $row): array
     {
         return [
-            'publicId' => (string) $row->public_id,
-            'type' => (string) $row->type,
-            'status' => (string) $row->status,
-            'progress' => max(0, min(100, (int) $row->progress)),
-            'error' => $row->status === 'failed' ? ((string) ($row->error ?? '') ?: 'File processing failed.') : null,
-            'createdAt' => (int) $row->created_at,
-            'startedAt' => $row->started_at === null ? null : (int) $row->started_at,
+            'publicId'   => (string) $row->public_id,
+            'type'       => (string) $row->type,
+            'status'     => (string) $row->status,
+            'progress'   => max(0, min(100, (int) $row->progress)),
+            'error'      => $row->status === 'failed' ? ((string) ($row->error ?? '') ?: 'File processing failed.') : null,
+            'createdAt'  => (int) $row->created_at,
+            'startedAt'  => $row->started_at  === null ? null : (int) $row->started_at,
             'finishedAt' => $row->finished_at === null ? null : (int) $row->finished_at,
-            'updatedAt' => (int) $row->updated_at,
+            'updatedAt'  => (int) $row->updated_at,
         ];
     }
 
@@ -179,9 +180,11 @@ final class DatabaseFileJobStorage implements FileJobStorage
     private static function payload(object $row): array
     {
         $payload = $row->payload ?? null;
+
         if (is_array($payload)) {
             return $payload;
         }
+
         if (! is_string($payload) || $payload === '') {
             return [];
         }

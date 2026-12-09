@@ -7,13 +7,14 @@ use Cam\TalkToken;
 function loadTalkTokenClass(): void
 {
     $path = dirname(__DIR__) . '/php/TalkToken.php';
-    if (!is_file($path)) {
+
+    if (! is_file($path)) {
         throw new RuntimeException('Cam\\TalkToken does not exist');
     }
     require_once $path;
 }
 
-test('talk_token_round_trips_camera_and_rejects_tampering_or_expiry', function (): void {
+test('talk_token_round_trips_camera_and_rejects_tampering_or_expiry', static function (): void {
     loadTalkTokenClass();
     $tokens = new TalkToken(str_repeat('s', 32), 30);
     $issued = $tokens->issue('balcon', 1_000);
@@ -30,16 +31,19 @@ test('talk_token_round_trips_camera_and_rejects_tampering_or_expiry', function (
     );
 });
 
-test('talk_token_fails_closed_without_a_server_secret', function (): void {
+test('talk_token_fails_closed_without_a_server_secret', static function (): void {
     loadTalkTokenClass();
     $previous = getenv('ALINA_CAM_TALK_SECRET');
     putenv('ALINA_CAM_TALK_SECRET');
+
     try {
         assertThrows(static fn () => TalkToken::fromEnvironment(), RuntimeException::class);
-    } finally {
+    }
+    finally {
         if ($previous === false) {
             putenv('ALINA_CAM_TALK_SECRET');
-        } else {
+        }
+        else {
             putenv('ALINA_CAM_TALK_SECRET=' . $previous);
         }
     }

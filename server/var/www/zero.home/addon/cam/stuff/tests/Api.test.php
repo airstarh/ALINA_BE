@@ -12,9 +12,11 @@ use Cam\TalkToken;
 function loadApiClasses(): void
 {
     $directory = dirname(__DIR__) . '/php';
+
     foreach (['Config.php', 'DvripException.php', 'DvripReader.php', 'ExtendedEditorDefinitions.php', 'NetworkServiceEditor.php', 'CameraService.php', 'TalkToken.php', 'api.php'] as $file) {
         $path = $directory . '/' . $file;
-        if (!is_file($path)) {
+
+        if (! is_file($path)) {
             throw new RuntimeException("API class {$file} does not exist");
         }
         require_once $path;
@@ -24,6 +26,7 @@ function loadApiClasses(): void
 function apiConfigFixture(): string
 {
     $path = tempnam(sys_get_temp_dir(), 'cam-api-config-');
+
     if ($path === false) {
         throw new RuntimeException('could not create API config fixture');
     }
@@ -31,11 +34,11 @@ function apiConfigFixture(): string
         'default' => 'balcon',
         'cameras' => [
             'balcon' => [
-                'name' => 'Balcon',
-                'host' => '192.0.2.10',
+                'name'     => 'Balcon',
+                'host'     => '192.0.2.10',
                 'talkback' => ['speaker' => true],
-                'dvrip' => [
-                    'port' => 34567,
+                'dvrip'    => [
+                    'port'     => 34567,
                     'username' => 'fixture-user',
                     'password' => 'fixture-secret',
                 ],
@@ -43,46 +46,52 @@ function apiConfigFixture(): string
         ],
     ];
     file_put_contents($path, "<?php\nreturn " . var_export($config, true) . ";\n");
+
     return $path;
 }
 
 function fixtureApi(?int &$factoryCalls = null, ?object &$reader = null): array
 {
     loadApiClasses();
-    $path = apiConfigFixture();
+    $path         = apiConfigFixture();
     $factoryCalls = 0;
-    $reader = new class implements DvripReader {
-        public bool $closed = false;
-        public bool $rebooted = false;
-        public int $mailTests = 0;
-        public int $ftpTests = 0;
+    $reader       = new class () implements DvripReader {
+        public bool $closed          = false;
+        public bool $rebooted        = false;
+        public int $mailTests        = 0;
+        public int $ftpTests         = 0;
         public bool $ftpTestAccepted = true;
         public array $systemFunction = ['NetServerFunction' => [], 'OtherFunction' => [
             'SupportMailTest' => true, 'SupportFTPTest' => true,
         ]];
-        public array $ptzPresetCalls = [];
+        public array $ptzPresetCalls  = [];
         public array $passwordChanges = [];
-        public array $logins = [];
-        public function changePassword(string $username, string $old, string $new): void {
+        public array $logins          = [];
+
+        public function changePassword(string $username, string $old, string $new): void
+        {
             $this->passwordChanges[] = [$username, $old, $new];
         }
-        public function login(string $username, string $password): array {
+
+        public function login(string $username, string $password): array
+        {
             $this->logins[] = [$username, $password];
+
             return [];
         }
         public array $configValues = [];
-        public array $smtp = [
-            'Enable' => false,
+        public array $smtp         = [
+            'Enable'     => false,
             'MailServer' => [
                 'Address' => '0x00000000', 'Anonymity' => false,
-                'Name' => 'smtp.example.test', 'Password' => 'keep-me',
-                'Port' => 25, 'UserName' => 'camera@example.test',
+                'Name'    => 'smtp.example.test', 'Password' => 'keep-me',
+                'Port'    => 25, 'UserName' => 'camera@example.test',
             ],
             'Recievers' => ['alerts@example.test', 'none', 'none', 'none', 'none'],
-            'Schedule' => ['schedule-fixture'],
-            'SendAddr' => 'camera@example.test',
-            'Title' => 'Camera alert',
-            'UseSSL' => 0,
+            'Schedule'  => ['schedule-fixture'],
+            'SendAddr'  => 'camera@example.test',
+            'Title'     => 'Camera alert',
+            'UseSSL'    => 0,
         ];
 
         public function getConfig(string $command): mixed
@@ -90,9 +99,11 @@ function fixtureApi(?int &$factoryCalls = null, ?object &$reader = null): array
             if ($command === 'NetWork.NetEmail') {
                 return $this->smtp;
             }
+
             if (array_key_exists($command, $this->configValues)) {
                 return $this->configValues[$command];
             }
+
             return ['Command' => $command, 'Password' => 'fixture-secret'];
         }
 
@@ -100,9 +111,11 @@ function fixtureApi(?int &$factoryCalls = null, ?object &$reader = null): array
         {
             if ($command === 'NetWork.NetEmail') {
                 $this->smtp = $value;
-            } else {
+            }
+            else {
                 $this->configValues[$command] = $value;
             }
+
             return true;
         }
 
@@ -115,10 +128,11 @@ function fixtureApi(?int &$factoryCalls = null, ?object &$reader = null): array
         {
             if ($command === 'WifiAP') {
                 return ['Numbers' => 1, 'WifiAP' => [[
-                    'SSID' => 'fixture-ap', 'Auth' => 'WPA2PSK', 'EncrypType' => 'AES',
+                    'SSID'    => 'fixture-ap', 'Auth' => 'WPA2PSK', 'EncrypType' => 'AES',
                     'Channel' => 8, 'NetType' => 'Infra', 'RSSI' => 'Good',
                 ]]];
             }
+
             return null;
         }
 
@@ -130,24 +144,28 @@ function fixtureApi(?int &$factoryCalls = null, ?object &$reader = null): array
         public function testMail(array $settings): bool
         {
             $this->mailTests++;
+
             return true;
         }
 
         public function testFtp(array $settings): bool
         {
             $this->ftpTests++;
+
             return $this->ftpTestAccepted;
         }
 
         public function reboot(): bool
         {
             $this->rebooted = true;
+
             return true;
         }
 
         public function ptzPreset(string $operation, int $preset): bool
         {
             $this->ptzPresetCalls[] = [$operation, $preset];
+
             return true;
         }
 
@@ -161,23 +179,32 @@ function fixtureApi(?int &$factoryCalls = null, ?object &$reader = null): array
         Config::load($path),
         static function (string $id, array $camera) use (&$factoryCalls, $reader): CameraService {
             $factoryCalls++;
+
             return new CameraService($reader, $id, $camera['name']);
         }
     );
+
     return [$api, $path];
 }
 
-test('ptz_api_exposes_capabilities_and_requires_post_for_commands', function (): void {
+test('ptz_api_exposes_capabilities_and_requires_post_for_commands', static function (): void {
     [$unused, $path] = fixtureApi($calls, $reader);
+
     try {
-        $reader->systemFunction['OtherFunction']['SupportPTZDirectionControl'] = true;
+        $reader->systemFunction['OtherFunction']['SupportPTZDirectionControl']   = true;
         $reader->systemFunction['OtherFunction']['SupportSetPTZPresetAttribute'] = true;
-        $pulses = [];
-        $api = new Api(Config::load($path), static function (string $id, array $camera) use ($reader, &$pulses): CameraService {
-            return new CameraService($reader, $id, $camera['name'], $camera, null,
+        $pulses                                                                  = [];
+        $api                                                                     = new Api(Config::load($path), static function (string $id, array $camera) use ($reader, &$pulses): CameraService {
+            return new CameraService(
+                $reader,
+                $id,
+                $camera['name'],
+                $camera,
+                null,
                 static function (string $direction, string $speed, int $durationMs) use (&$pulses): void {
                     $pulses[] = [$direction, $speed, $durationMs];
-                });
+                }
+            );
         });
         $capabilities = $api->handle(['action' => 'ptz', 'camera' => 'balcon']);
         assertSameValue(200, $capabilities['status']);
@@ -195,53 +222,75 @@ test('ptz_api_exposes_capabilities_and_requires_post_for_commands', function ():
         ], 'POST');
         assertSameValue(400, $invalid['status']);
         assertSameValue(1, count($pulses));
-    } finally { unlink($path); }
+    }
+    finally {
+        unlink($path);
+    }
 });
 
-test('ptz_api_preserves_stop_failure_message_for_browser_lockout', function (): void {
+test('ptz_api_preserves_stop_failure_message_for_browser_lockout', static function (): void {
     [$unused, $path] = fixtureApi($calls, $reader);
+
     try {
         $reader->systemFunction['OtherFunction']['SupportPTZDirectionControl'] = true;
-        $api = new Api(Config::load($path), static fn (string $id, array $camera): CameraService =>
-            new CameraService($reader, $id, $camera['name'], $camera, null,
-                static function (): void { throw new DvripException('ptz_stop_failed', 'fixture'); }));
+        $api                                                                   = new Api(Config::load($path), static fn (string $id, array $camera): CameraService => new CameraService(
+                $reader,
+                $id,
+                $camera['name'],
+                $camera,
+                null,
+                static function (): void {
+                    throw new DvripException('ptz_stop_failed', 'fixture');
+                }
+            ));
         $response = $api->handle(['action' => 'ptz-command', 'camera' => 'balcon'], [
             'operation' => 'move', 'direction' => 'right', 'speed' => 'low', 'durationMs' => 180,
         ], 'POST');
         assertSameValue(502, $response['status']);
         assertSameValue('ptz_stop_failed', $response['body']['error']['code']);
         assertTrueValue(str_contains($response['body']['error']['message'], 'Stop failed'));
-    } finally { unlink($path); }
+    }
+    finally {
+        unlink($path);
+    }
 });
 
-test('access_api_returns_selected_camera_details_without_cache_or_camera_writes', function (): void {
+test('access_api_returns_selected_camera_details_without_cache_or_camera_writes', static function (): void {
     [$unused, $path] = fixtureApi($count, $reader);
+
     try {
         $api = new Api(Config::load($path), static function (string $id, array $camera) use ($reader): CameraService {
-            return new CameraService($reader, $id, $camera['name'], $camera,
-                static fn (string $host, array $ports, array $roles): array => ['tcp' => [], 'http' => []]);
+            return new CameraService(
+                $reader,
+                $id,
+                $camera['name'],
+                $camera,
+                static fn (string $host, array $ports, array $roles): array => ['tcp' => [], 'http' => []]
+            );
         });
         $result = $api->handle(['action' => 'access', 'camera' => 'balcon']);
         assertSameValue(200, $result['status']);
         assertSameValue('no-store, max-age=0', $result['headers']['Cache-Control']);
         assertSameValue('192.0.2.10', $result['body']['data']['host']);
-        assertTrueValue(!array_key_exists('username', $result['body']['data']['points'][0]));
-        assertTrueValue(!array_key_exists('password', $result['body']['data']['points'][0]));
+        assertTrueValue(! array_key_exists('username', $result['body']['data']['points'][0]));
+        assertTrueValue(! array_key_exists('password', $result['body']['data']['points'][0]));
         assertSameValue([], $result['body']['data']['users']);
         assertTrueValue(isset($result['body']['data']['managementError']));
         assertTrueValue($reader->closed);
         assertSameValue([], $reader->configValues);
         assertSameValue(false, $reader->rebooted);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('access_password_save_requires_post_and_persists_verified_account_for_next_connection', function (): void {
+test('access_password_save_requires_post_and_persists_verified_account_for_next_connection', static function (): void {
     [$unused, $path] = fixtureApi($count, $reader);
-    $state = dirname($path) . '/.access-balcon-' . substr(hash('sha256', $path), 0, 12) . '.php';
+    $state           = dirname($path) . '/.access-balcon-' . substr(hash('sha256', $path), 0, 12) . '.php';
+
     try {
-        $api = new Api(Config::load($path), fn ($id, $camera) => new CameraService($reader, $id, $camera['name'], $camera));
+        $api   = new Api(Config::load($path), static fn ($id, $camera) => new CameraService($reader, $id, $camera['name'], $camera));
         $input = ['service' => 'dvrip', 'previousPassword' => 'fixture-secret', 'password' => 'updated-secret'];
         assertSameValue(405, $api->handle(['action' => 'access-save', 'camera' => 'balcon'], $input)['status']);
         assertSameValue([], $reader->passwordChanges);
@@ -252,35 +301,50 @@ test('access_password_save_requires_post_and_persists_verified_account_for_next_
         assertSameValue('updated-secret', Config::load($path)->camera('balcon')['dvrip']['password']);
         assertSameValue(400, $api->handle(['action' => 'access-save', 'camera' => 'balcon'], $input, 'POST')['status']);
         assertSameValue(1, count($reader->passwordChanges));
-    } finally {
-        if (is_file($state)) unlink($state);
+    }
+    finally {
+        if (is_file($state)) {
+            unlink($state);
+        }
         unlink($path);
     }
 });
 
-test('access_password_save_rolls_back_if_application_cannot_persist_new_credentials', function (): void {
+test('access_password_save_rolls_back_if_application_cannot_persist_new_credentials', static function (): void {
     [$unused, $path] = fixtureApi($count, $reader);
+
     try {
-        $camera = Config::load($path)->camera('balcon');
+        $camera  = Config::load($path)->camera('balcon');
         $service = new CameraService($reader, 'balcon', 'Balcon', $camera);
+
         try {
-            $service->updateAccess(['service' => 'dvrip', 'previousPassword' => 'fixture-secret', 'password' => 'updated-secret'],
-                static function () { throw new RuntimeException('fixture persistence failure'); });
+            $service->updateAccess(
+                ['service' => 'dvrip', 'previousPassword' => 'fixture-secret', 'password' => 'updated-secret'],
+                static function () {
+                    throw new RuntimeException('fixture persistence failure');
+                }
+            );
+
             throw new RuntimeException('Expected persistence failure');
-        } catch (RuntimeException $error) {
+        }
+        catch (RuntimeException $error) {
             assertSameValue('fixture persistence failure', $error->getMessage());
         }
         assertSameValue([['fixture-user', 'fixture-secret', 'updated-secret'], ['fixture-user', 'updated-secret', 'fixture-secret']], $reader->passwordChanges);
-    } finally { unlink($path); }
+    }
+    finally {
+        unlink($path);
+    }
 });
 
-test('api_lists_public_cameras_without_connecting', function (): void {
+test('api_lists_public_cameras_without_connecting', static function (): void {
     [$api, $path] = fixtureApi($calls);
+
     try {
         $response = $api->handle(['action' => 'cameras']);
         assertSameValue(200, $response['status']);
         assertSameValue([
-            'ok' => true,
+            'ok'   => true,
             'data' => [
                 'cameras' => [['id' => 'balcon', 'name' => 'Balcon', 'talkback' => true]],
                 'default' => 'balcon',
@@ -289,18 +353,22 @@ test('api_lists_public_cameras_without_connecting', function (): void {
             'error' => null,
         ], $response['body']);
         assertSameValue(0, $calls);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
 test('api exposes recording storage warning without hiding the camera catalogue', function (): void {
     loadApiClasses();
-    $path = apiConfigFixture();
+    $path   = apiConfigFixture();
     $parent = tempnam(sys_get_temp_dir(), 'cam-api-storage-blocked-');
-    if ($parent === false) throw new RuntimeException('could not create storage fixture');
-    $storage = $parent . '/cam';
-    $fixture = require $path;
+
+    if ($parent === false) {
+        throw new RuntimeException('could not create storage fixture');
+    }
+    $storage           = $parent . '/cam';
+    $fixture           = require $path;
     $fixture['record'] = ['storage' => $storage];
     file_put_contents($path, "<?php\nreturn " . var_export($fixture, true) . ";\n");
 
@@ -316,19 +384,22 @@ test('api exposes recording storage warning without hiding the camera catalogue'
             "Camera recording storage is unavailable: {$storage}",
             $response['body']['data']['warning']
         );
-    } finally {
+    }
+    finally {
         unlink($parent);
         unlink($path);
     }
 });
 
-test('talk_token_api_is_post_only_camera_scoped_and_does_not_connect', function (): void {
+test('talk_token_api_is_post_only_camera_scoped_and_does_not_connect', static function (): void {
     [$unused, $path] = fixtureApi($factoryCalls);
+
     try {
         $api = new Api(
             Config::load($path),
             static function () use (&$factoryCalls): CameraService {
                 $factoryCalls++;
+
                 throw new RuntimeException('factory must not be called');
             },
             new TalkToken(str_repeat('t', 32), 30),
@@ -336,11 +407,15 @@ test('talk_token_api_is_post_only_camera_scoped_and_does_not_connect', function 
         );
 
         assertSameValue(405, $api->handle(
-            ['action' => 'talk-token', 'camera' => 'balcon'], null, 'GET'
+            ['action' => 'talk-token', 'camera' => 'balcon'],
+            null,
+            'GET'
         )['status']);
 
         $response = $api->handle(
-            ['action' => 'talk-token', 'camera' => 'balcon'], [], 'POST'
+            ['action' => 'talk-token', 'camera' => 'balcon'],
+            [],
+            'POST'
         );
         assertSameValue(200, $response['status']);
         assertSameValue(1_030, $response['body']['data']['expiresAt']);
@@ -352,129 +427,155 @@ test('talk_token_api_is_post_only_camera_scoped_and_does_not_connect', function 
             ),
         );
         assertSameValue(0, $factoryCalls);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_reboots_camera_only_via_post', function (): void {
+test('api_reboots_camera_only_via_post', static function (): void {
     [$api, $path] = fixtureApi($factoryCalls, $reader);
+
     try {
         assertSameValue(405, $api->handle(
-            ['action' => 'reboot', 'camera' => 'balcon'], null, 'GET'
+            ['action' => 'reboot', 'camera' => 'balcon'],
+            null,
+            'GET'
         )['status']);
         $response = $api->handle(
-            ['action' => 'reboot', 'camera' => 'balcon'], [], 'POST'
+            ['action' => 'reboot', 'camera' => 'balcon'],
+            [],
+            'POST'
         );
         assertSameValue(200, $response['status']);
         assertSameValue(['accepted' => true], $response['body']['data']);
         assertSameValue(true, $reader->rebooted);
-    } finally {
+    }
+    finally {
         @unlink($path);
     }
 });
 
-test('api_tests_smtp_only_via_post_and_does_not_save_configuration', function (): void {
+test('api_tests_smtp_only_via_post_and_does_not_save_configuration', static function (): void {
     [$api, $path] = fixtureApi($factoryCalls, $reader);
+
     try {
         assertSameValue(405, $api->handle(
-            ['action' => 'smtp-test', 'camera' => 'balcon'], null, 'GET'
+            ['action' => 'smtp-test', 'camera' => 'balcon'],
+            null,
+            'GET'
         )['status']);
         assertSameValue(0, $factoryCalls);
 
         $response = $api->handle(
-            ['action' => 'smtp-test', 'camera' => 'balcon'], [], 'POST'
+            ['action' => 'smtp-test', 'camera' => 'balcon'],
+            [],
+            'POST'
         );
         assertSameValue(200, $response['status']);
         assertSameValue(['accepted' => true], $response['body']['data']);
         assertSameValue(1, $reader->mailTests);
         assertSameValue([], $reader->configValues);
         assertSameValue(true, $reader->closed);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_tests_ftp_only_via_post_and_does_not_save_configuration', function (): void {
+test('api_tests_ftp_only_via_post_and_does_not_save_configuration', static function (): void {
     [$api, $path] = fixtureApi($factoryCalls, $reader);
+
     try {
         assertSameValue(405, $api->handle(
-            ['action' => 'ftp-test', 'camera' => 'balcon'], null, 'GET'
+            ['action' => 'ftp-test', 'camera' => 'balcon'],
+            null,
+            'GET'
         )['status']);
         assertSameValue(0, $factoryCalls);
 
         $reader->configValues['NetWork.NetFTP'] = [
             'Directory' => '/camera', 'Enable' => true, 'MaxFileLen' => 128,
-            'Server' => [
+            'Server'    => [
                 'Address' => '0x00000000', 'Anonymity' => false,
-                'Name' => 'ftp.example.test', 'Password' => 'fixture-secret',
-                'Port' => 21, 'UserName' => 'camera',
+                'Name'    => 'ftp.example.test', 'Password' => 'fixture-secret',
+                'Port'    => 21, 'UserName' => 'camera',
             ],
         ];
-        $before = $reader->configValues;
+        $before   = $reader->configValues;
         $response = $api->handle(
-            ['action' => 'ftp-test', 'camera' => 'balcon'], [], 'POST'
+            ['action' => 'ftp-test', 'camera' => 'balcon'],
+            [],
+            'POST'
         );
         assertSameValue(200, $response['status']);
         assertSameValue(['accepted' => true], $response['body']['data']);
         assertSameValue(1, $reader->ftpTests);
         assertSameValue($before, $reader->configValues);
         assertSameValue(true, $reader->closed);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_returns_specific_message_when_ftp_test_fails', function (): void {
+test('api_returns_specific_message_when_ftp_test_fails', static function (): void {
     [$api, $path] = fixtureApi($factoryCalls, $reader);
+
     try {
         $reader->configValues['NetWork.NetFTP'] = [
             'Directory' => '/camera', 'Enable' => true, 'MaxFileLen' => 128,
-            'Server' => [
+            'Server'    => [
                 'Address' => '0x00000000', 'Anonymity' => false,
-                'Name' => 'ftp.example.test', 'Password' => 'fixture-secret',
-                'Port' => 21, 'UserName' => 'camera',
+                'Name'    => 'ftp.example.test', 'Password' => 'fixture-secret',
+                'Port'    => 21, 'UserName' => 'camera',
             ],
         ];
         $reader->ftpTestAccepted = false;
-        $response = $api->handle(['action' => 'ftp-test', 'camera' => 'balcon'], [], 'POST');
+        $response                = $api->handle(['action' => 'ftp-test', 'camera' => 'balcon'], [], 'POST');
         assertSameValue(502, $response['status']);
         assertSameValue('ftp_test_failed', $response['body']['error']['code']);
         assertSameValue('Camera reported the FTP test failed.', $response['body']['error']['message']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_requires_camera_and_section_parameters', function (): void {
+test('api_requires_camera_and_section_parameters', static function (): void {
     [$api, $path] = fixtureApi();
+
     try {
         assertSameValue(400, $api->handle(['action' => 'status'])['status']);
         assertSameValue(400, $api->handle(['action' => 'config', 'camera' => 'balcon'])['status']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_rejects_unknown_action_camera_and_section', function (): void {
+test('api_rejects_unknown_action_camera_and_section', static function (): void {
     [$api, $path] = fixtureApi();
+
     try {
         assertSameValue(400, $api->handle(['action' => 'delete'])['status']);
         assertSameValue(404, $api->handle(['action' => 'status', 'camera' => 'door'])['status']);
         assertSameValue(400, $api->handle([
             'action' => 'config', 'camera' => 'balcon', 'section' => 'NetWork.NetEmail',
         ])['status']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_dispatches_status_sections_single_and_all_config', function (): void {
+test('api_dispatches_status_sections_single_and_all_config', static function (): void {
     [$api, $path] = fixtureApi($calls, $reader);
+
     try {
-        $status = $api->handle(['action' => 'status', 'camera' => 'balcon']);
+        $status   = $api->handle(['action' => 'status', 'camera' => 'balcon']);
         $sections = $api->handle(['action' => 'sections', 'camera' => 'balcon']);
-        $single = $api->handle([
+        $single   = $api->handle([
             'action' => 'config', 'camera' => 'balcon', 'section' => 'general',
         ]);
         $all = $api->handle([
@@ -487,53 +588,61 @@ test('api_dispatches_status_sections_single_and_all_config', function (): void {
         assertSameValue(true, $all['body']['data']['general']['ok']);
         assertSameValue(3, $calls);
         assertTrueValue($reader->closed, 'reader must close after each API operation');
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_lists_static_sections_without_connecting_to_camera', function (): void {
+test('api_lists_static_sections_without_connecting_to_camera', static function (): void {
     [$api, $path] = fixtureApi($calls);
+
     try {
         $response = $api->handle(['action' => 'sections', 'camera' => 'balcon']);
         assertSameValue(200, $response['status']);
         assertSameValue(14, count($response['body']['data']));
         assertSameValue(0, $calls);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('camera_request_lock_is_exclusive_for_same_camera', function (): void {
+test('camera_request_lock_is_exclusive_for_same_camera', static function (): void {
     loadApiClasses();
     $directory = sys_get_temp_dir() . '/cam-lock-test-' . bin2hex(random_bytes(5));
     mkdir($directory);
     $lockPath = null;
+
     try {
-        Cam\withCameraRequestLock('balcon', function (string $path) use (&$lockPath): void {
+        Cam\withCameraRequestLock('balcon', static function (string $path) use (&$lockPath): void {
             $lockPath = $path;
             assertTrueValue(is_dir($path), 'lock directory must exist while held');
             assertSameValue(false, @mkdir($path));
         }, $directory);
         assertSameValue(false, is_dir($lockPath));
-    } finally {
+    }
+    finally {
         rmdir($directory);
     }
 });
 
-test('api_emits_json_and_no_cache_headers', function (): void {
+test('api_emits_json_and_no_cache_headers', static function (): void {
     [$api, $path] = fixtureApi();
+
     try {
         $headers = $api->handle(['action' => 'cameras'])['headers'];
         assertSameValue('application/json; charset=utf-8', $headers['Content-Type']);
         assertSameValue('no-store, max-age=0', $headers['Cache-Control']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_encoded_response_contains_no_private_credentials', function (): void {
+test('api_encoded_response_contains_no_private_credentials', static function (): void {
     [$api, $path] = fixtureApi();
+
     try {
         foreach ([
             ['action' => 'cameras'],
@@ -541,40 +650,44 @@ test('api_encoded_response_contains_no_private_credentials', function (): void {
             ['action' => 'config', 'camera' => 'balcon', 'section' => 'general'],
         ] as $query) {
             $json = json_encode($api->handle($query)['body'], JSON_THROW_ON_ERROR);
-            assertTrueValue(!str_contains($json, 'fixture-secret'));
-            assertTrueValue(!str_contains($json, 'fixture-user'));
-            assertTrueValue(!str_contains($json, '192.0.2.10'));
+            assertTrueValue(! str_contains($json, 'fixture-secret'));
+            assertTrueValue(! str_contains($json, 'fixture-user'));
+            assertTrueValue(! str_contains($json, '192.0.2.10'));
         }
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_reads_smtp_with_current_password_for_editable_form', function (): void {
+test('api_reads_smtp_with_current_password_for_editable_form', static function (): void {
     [$api, $path] = fixtureApi();
+
     try {
         $response = $api->handle(['action' => 'smtp', 'camera' => 'balcon']);
         assertSameValue(200, $response['status']);
         assertSameValue('smtp.example.test', $response['body']['data']['server']);
         assertSameValue('keep-me', $response['body']['data']['password']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_saves_smtp_only_from_posted_json_body', function (): void {
+test('api_saves_smtp_only_from_posted_json_body', static function (): void {
     [$api, $path] = fixtureApi();
-    $body = [
-        'enable' => true,
-        'server' => 'mail.example.test',
-        'port' => 587,
-        'username' => 'mailer',
-        'password' => '',
-        'useSsl' => 1,
+    $body         = [
+        'enable'      => true,
+        'server'      => 'mail.example.test',
+        'port'        => 587,
+        'username'    => 'mailer',
+        'password'    => '',
+        'useSsl'      => 1,
         'sendAddress' => 'camera@example.test',
-        'recipients' => ['alerts@example.test'],
-        'title' => 'Balcon alert',
+        'recipients'  => ['alerts@example.test'],
+        'title'       => 'Balcon alert',
     ];
+
     try {
         assertSameValue(405, $api->handle(
             ['action' => 'smtp-save', 'camera' => 'balcon'],
@@ -590,24 +703,26 @@ test('api_saves_smtp_only_from_posted_json_body', function (): void {
         assertSameValue('mail.example.test', $response['body']['data']['server']);
         assertSameValue(587, $response['body']['data']['port']);
         assertSameValue('', $response['body']['data']['password']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_discovers_supported_editors_using_the_selected_camera', function (): void {
-    [$api, $path] = fixtureApi($calls, $reader);
+test('api_discovers_supported_editors_using_the_selected_camera', static function (): void {
+    [$api, $path]                           = fixtureApi($calls, $reader);
     $reader->configValues['NetWork.NetFTP'] = [
         'Directory' => '', 'Enable' => false, 'MaxFileLen' => 128,
-        'Server' => [
+        'Server'    => [
             'Address' => '0x00000000', 'Anonymity' => false,
-            'Name' => 'ftp.example.test', 'Password' => 'keep-me',
-            'Port' => 21, 'UserName' => 'camera',
+            'Name'    => 'ftp.example.test', 'Password' => 'keep-me',
+            'Port'    => 21, 'UserName' => 'camera',
         ],
     ];
     $reader->configValues['NetWork'] = [
         'NetFTP' => $reader->configValues['NetWork.NetFTP'],
     ];
+
     try {
         $response = $api->handle(['action' => 'editors', 'camera' => 'balcon']);
         assertSameValue(200, $response['status']);
@@ -615,43 +730,47 @@ test('api_discovers_supported_editors_using_the_selected_camera', function (): v
         assertSameValue(['ftp'], $ids);
         assertSameValue(1, $calls);
         assertSameValue(true, $reader->closed);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_returns_wifi_access_point_scan', function (): void {
+test('api_returns_wifi_access_point_scan', static function (): void {
     [$api, $path] = fixtureApi();
+
     try {
         $response = $api->handle(['action' => 'wifi-aps', 'camera' => 'balcon']);
         assertSameValue(200, $response['status']);
         assertSameValue(true, $response['body']['ok']);
         assertSameValue('fixture-ap', $response['body']['data']['accessPoints'][0]['ssid']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_reads_and_posts_allowlisted_network_editor', function (): void {
-    [$api, $path] = fixtureApi($calls, $reader);
+test('api_reads_and_posts_allowlisted_network_editor', static function (): void {
+    [$api, $path]                           = fixtureApi($calls, $reader);
     $reader->configValues['NetWork.NetFTP'] = [
         'Directory' => '', 'Enable' => false, 'MaxFileLen' => 128,
-        'Server' => [
+        'Server'    => [
             'Address' => '0x00000000', 'Anonymity' => false,
-            'Name' => 'ftp.example.test', 'Password' => 'keep-me',
-            'Port' => 21, 'UserName' => 'camera',
+            'Name'    => 'ftp.example.test', 'Password' => 'keep-me',
+            'Port'    => 21, 'UserName' => 'camera',
         ],
     ];
+
     try {
         $get = $api->handle(['action' => 'editor', 'camera' => 'balcon', 'editor' => 'ftp']);
         assertSameValue(200, $get['status']);
         assertSameValue('NetWork.NetFTP', $get['body']['data']['branch']);
         assertSameValue('keep-me', $get['body']['data']['values']['password']);
 
-        $body = $get['body']['data']['values'];
+        $body              = $get['body']['data']['values'];
         $body['directory'] = '/camera';
-        $body['password'] = '';
-        $save = $api->handle(
+        $body['password']  = '';
+        $save              = $api->handle(
             ['action' => 'editor-save', 'camera' => 'balcon', 'editor' => 'ftp'],
             $body,
             'POST'
@@ -659,14 +778,16 @@ test('api_reads_and_posts_allowlisted_network_editor', function (): void {
         assertSameValue(200, $save['status']);
         assertSameValue('/camera', $save['body']['data']['values']['directory']);
         assertSameValue('', $save['body']['data']['values']['password']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('api_maps_transport_timeout_to_gateway_timeout', function (): void {
+test('api_maps_transport_timeout_to_gateway_timeout', static function (): void {
     loadApiClasses();
     $path = apiConfigFixture();
+
     try {
         $api = new Api(
             Config::load($path),
@@ -677,34 +798,37 @@ test('api_maps_transport_timeout_to_gateway_timeout', function (): void {
         $response = $api->handle(['action' => 'status', 'camera' => 'balcon']);
         assertSameValue(504, $response['status']);
         assertSameValue('transport_timeout', $response['body']['error']['code']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('production_api_wraps_missing_private_config_in_json_envelope', function (): void {
+test('production_api_wraps_missing_private_config_in_json_envelope', static function (): void {
     loadApiClasses();
     $response = Cam\runProductionApi(['action' => 'cameras'], '/definitely/missing/config.php');
     assertSameValue(500, $response['status']);
     assertSameValue(false, $response['body']['ok']);
     assertSameValue('config_error', $response['body']['error']['code']);
-    assertTrueValue(!str_contains(json_encode($response['body']), '/definitely/missing'));
+    assertTrueValue(! str_contains(json_encode($response['body']), '/definitely/missing'));
 });
 
-test('production_api_wraps_invalid_private_config_in_json_envelope', function (): void {
+test('production_api_wraps_invalid_private_config_in_json_envelope', static function (): void {
     loadApiClasses();
     $path = tempnam(sys_get_temp_dir(), 'cam-invalid-config-');
     file_put_contents($path, "<?php return ['broken' => true];");
+
     try {
         $response = Cam\runProductionApi(['action' => 'cameras'], $path);
         assertSameValue(500, $response['status']);
         assertSameValue('config_error', $response['body']['error']['code']);
-    } finally {
+    }
+    finally {
         unlink($path);
     }
 });
 
-test('production_api_uses_config_from_camera_app_directory', function (): void {
+test('production_api_uses_config_from_camera_app_directory', static function (): void {
     loadApiClasses();
     $expected = dirname(__DIR__, 2) . '/config.php';
     assertSameValue($expected, Cam\resolveProductionConfigPath());

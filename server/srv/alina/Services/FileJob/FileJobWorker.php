@@ -6,13 +6,14 @@ namespace alina\Services\FileJob;
 
 use Closure;
 use React\EventLoop\LoopInterface;
+use RuntimeException;
 use Throwable;
 
 final class FileJobWorker
 {
     private const LEASE_SECONDS = 60;
-    private const MAX_ATTEMPTS = 2;
-    private bool $busy = false;
+    private const MAX_ATTEMPTS  = 2;
+    private bool $busy          = false;
     private Closure $publish;
     private Closure $finalize;
     private Closure $now;
@@ -26,9 +27,9 @@ final class FileJobWorker
         ?callable $now = null,
         private readonly string $workerId = '',
     ) {
-        $this->publish = Closure::fromCallable($publish);
+        $this->publish  = Closure::fromCallable($publish);
         $this->finalize = Closure::fromCallable($finalize);
-        $this->now = Closure::fromCallable($now ?? static fn (): int => time());
+        $this->now      = Closure::fromCallable($now ?? static fn (): int => time());
     }
 
     public function wake(string $publicId, string $secret): bool
@@ -39,7 +40,10 @@ final class FileJobWorker
 
         if (! $this->busy) {
             $job = $this->storage->claim($publicId, $this->id(), ($this->now)(), self::LEASE_SECONDS);
-            if ($job !== null) $this->process($job);
+
+            if ($job !== null) {
+                $this->process($job);
+            }
         }
 
         return true;
@@ -47,9 +51,14 @@ final class FileJobWorker
 
     public function recover(): void
     {
-        if ($this->busy) return;
+        if ($this->busy) {
+            return;
+        }
         $job = $this->storage->claimNext($this->id(), ($this->now)(), self::LEASE_SECONDS);
-        if ($job !== null) $this->process($job);
+
+        if ($job !== null) {
+            $this->process($job);
+        }
     }
 
     public function enableRecoveryTimer(float $seconds = 30.0): void
@@ -60,7 +69,7 @@ final class FileJobWorker
     private function process(object $job): void
     {
         $this->busy = true;
-        $publicId = (string) $job->public_id;
+        $publicId   = (string) $job->public_id;
         ($this->publish)($publicId);
 
         try {
@@ -81,7 +90,7 @@ final class FileJobWorker
                         $this->failed($job, $publicId, $error);
                     }
                 },
-                fn (string $diagnostic) => $this->failed($job, $publicId, new \RuntimeException($diagnostic)),
+                fn (string $diagnostic) => $this->failed($job, $publicId, new RuntimeException($diagnostic)),
             );
         }
         catch (Throwable $error) {

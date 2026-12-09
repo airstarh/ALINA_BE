@@ -13,13 +13,13 @@ class chat_user extends _BaseAlinaModel
     public function fields(): array
     {
         return [
-            'id' => [],
-            'user_type' => [],
-            'user_id' => [],
-            'user_name' => [],
+            'id'          => [],
+            'user_type'   => [],
+            'user_id'     => [],
+            'user_name'   => [],
             'user_emblem' => [],
-            'created_at' => ['default' => self::nowMilliseconds()],
-            'updated_at' => ['default' => self::nowMilliseconds()],
+            'created_at'  => ['default' => self::nowMilliseconds()],
+            'updated_at'  => ['default' => self::nowMilliseconds()],
         ];
     }
 
@@ -27,15 +27,15 @@ class chat_user extends _BaseAlinaModel
     {
         $identity = ['user_type' => $type, 'user_id' => $id];
         $this->q(-1)->insertOrIgnore($identity + [
-            'user_name' => $name,
+            'user_name'   => $name,
             'user_emblem' => $emblem,
-            'created_at' => $updatedAt,
-            'updated_at' => $updatedAt,
+            'created_at'  => $updatedAt,
+            'updated_at'  => $updatedAt,
         ]);
         $this->q(-1)->where($identity)->update([
-            'user_name' => $name,
+            'user_name'   => $name,
             'user_emblem' => $emblem,
-            'updated_at' => $updatedAt,
+            'updated_at'  => $updatedAt,
         ]);
 
         return $this->q()

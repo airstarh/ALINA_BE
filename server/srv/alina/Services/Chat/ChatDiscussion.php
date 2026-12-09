@@ -20,6 +20,7 @@ final class ChatDiscussion
 
         $plain = trim(strip_tags($text));
         $title = mb_substr($plain, 0, 100);
+
         if (mb_strlen($plain) > 100 && preg_match('/^(.{1,100})(?:\s|$)/us', $plain, $match)) {
             $title = rtrim($match[1]);
         }

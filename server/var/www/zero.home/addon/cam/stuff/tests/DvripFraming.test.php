@@ -10,9 +10,9 @@ final class FragmentedFixtureStream
 {
     public mixed $context;
     private static array $fixtures = [];
-    private string $data = '';
-    private int $position = 0;
-    private int $chunkSize = 1;
+    private string $data           = '';
+    private int $position          = 0;
+    private int $chunkSize         = 1;
     private int $delayMicroseconds = 0;
 
     public static function enqueue(string $data, int $chunkSize, int $delayMicroseconds = 0): void
@@ -23,6 +23,7 @@ final class FragmentedFixtureStream
     public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
     {
         [$this->data, $this->chunkSize, $this->delayMicroseconds] = array_shift(self::$fixtures);
+
         return true;
     }
 
@@ -33,6 +34,7 @@ final class FragmentedFixtureStream
         }
         $chunk = substr($this->data, $this->position, min($count, $this->chunkSize));
         $this->position += strlen($chunk);
+
         return $chunk;
     }
 
@@ -55,9 +57,11 @@ final class FragmentedFixtureStream
 function loadDvripFramingClasses(): void
 {
     $directory = dirname(__DIR__) . '/php';
+
     foreach (['DvripException.php', 'DvripTransport.php', 'DvripDuplexTransport.php', 'StreamDvripTransport.php', 'DvripPacketCodec.php'] as $file) {
         $path = $directory . '/' . $file;
-        if (!is_file($path)) {
+
+        if (! is_file($path)) {
             throw new RuntimeException("DVRIP framing class {$file} does not exist");
         }
         require_once $path;
@@ -67,6 +71,7 @@ function loadDvripFramingClasses(): void
 function socketTransportPair(): array
 {
     $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+
     if ($pair === false) {
         throw new RuntimeException('could not create socket pair');
     }
@@ -84,7 +89,7 @@ function socketTransportPair(): array
 
 function fragmentedTransport(string $data, int $chunkSize, float $timeout = 0.2, int $delayMicroseconds = 0): StreamDvripTransport
 {
-    if (!in_array('camfixture', stream_get_wrappers(), true)) {
+    if (! in_array('camfixture', stream_get_wrappers(), true)) {
         stream_wrapper_register('camfixture', FragmentedFixtureStream::class);
     }
     FragmentedFixtureStream::enqueue($data, $chunkSize, $delayMicroseconds);
@@ -95,13 +100,14 @@ function fragmentedTransport(string $data, int $chunkSize, float $timeout = 0.2,
         static fn () => fopen('camfixture://data', 'r')
     );
     $transport->connect();
+
     return $transport;
 }
 
-test('dvrip_encodes_exact_little_endian_header_and_payload', function (): void {
+test('dvrip_encodes_exact_little_endian_header_and_payload', static function (): void {
     loadDvripFramingClasses();
-    $codec = new DvripPacketCodec();
-    $json = '{"Name":"SystemInfo","SessionID":"0x01020304"}' . "\n\0";
+    $codec          = new DvripPacketCodec();
+    $json           = '{"Name":"SystemInfo","SessionID":"0x01020304"}' . "\n\0";
     $expectedHeader = hex2bin('ff00000004030201070000000000fc03')
         . pack('V', strlen($json));
 
@@ -115,18 +121,19 @@ test('dvrip_encodes_exact_little_endian_header_and_payload', function (): void {
     assertSameValue($expectedHeader . $json, $packet);
 });
 
-test('stream_transport_reads_fragmented_payload_completely', function (): void {
+test('stream_transport_reads_fragmented_payload_completely', static function (): void {
     loadDvripFramingClasses();
     $transport = fragmentedTransport('abcdefghij', 3);
 
     try {
         assertSameValue('abcdefghij', $transport->readExact(10));
-    } finally {
+    }
+    finally {
         $transport->close();
     }
 });
 
-test('stream_transport_rejects_eof_during_header', function (): void {
+test('stream_transport_rejects_eof_during_header', static function (): void {
     loadDvripFramingClasses();
     $transport = fragmentedTransport('short', 2);
 
@@ -136,12 +143,13 @@ test('stream_transport_rejects_eof_during_header', function (): void {
             DvripException::class
         );
         assertSameValue('transport_eof', $exception->publicCode());
-    } finally {
+    }
+    finally {
         $transport->close();
     }
 });
 
-test('stream_transport_rejects_eof_during_body', function (): void {
+test('stream_transport_rejects_eof_during_body', static function (): void {
     loadDvripFramingClasses();
     $transport = fragmentedTransport('1234567', 3);
 
@@ -151,15 +159,16 @@ test('stream_transport_rejects_eof_during_body', function (): void {
             DvripException::class
         );
         assertSameValue('transport_eof', $exception->publicCode());
-    } finally {
+    }
+    finally {
         $transport->close();
     }
 });
 
-test('dvrip_rejects_invalid_header_marker', function (): void {
+test('dvrip_rejects_invalid_header_marker', static function (): void {
     loadDvripFramingClasses();
-    $codec = new DvripPacketCodec();
-    $header = hex2bin('0000000000000000000000000000fc0302000000');
+    $codec     = new DvripPacketCodec();
+    $header    = hex2bin('0000000000000000000000000000fc0302000000');
     $exception = assertThrows(
         static fn () => $codec->decodeHeader($header),
         DvripException::class
@@ -167,10 +176,10 @@ test('dvrip_rejects_invalid_header_marker', function (): void {
     assertSameValue('protocol_header', $exception->publicCode());
 });
 
-test('dvrip_accepts_camera_response_header_version_one', function (): void {
+test('dvrip_accepts_camera_response_header_version_one', static function (): void {
     loadDvripFramingClasses();
-    $codec = new DvripPacketCodec();
-    $header = hex2bin('ff01000002000000000000000000e90380000000');
+    $codec   = new DvripPacketCodec();
+    $header  = hex2bin('ff01000002000000000000000000e90380000000');
     $decoded = $codec->decodeHeader($header);
     assertSameValue(1, $decoded['version']);
     assertSameValue(2, $decoded['session']);
@@ -178,9 +187,9 @@ test('dvrip_accepts_camera_response_header_version_one', function (): void {
     assertSameValue(128, $decoded['length']);
 });
 
-test('dvrip_rejects_payload_over_limit', function (): void {
+test('dvrip_rejects_payload_over_limit', static function (): void {
     loadDvripFramingClasses();
-    $codec = new DvripPacketCodec(2 * 1024 * 1024);
+    $codec  = new DvripPacketCodec(2 * 1024 * 1024);
     $header = hex2bin('ff00000000000000000000000000fc03')
         . pack('V', 2 * 1024 * 1024 + 1);
     $exception = assertThrows(
@@ -190,9 +199,9 @@ test('dvrip_rejects_payload_over_limit', function (): void {
     assertSameValue('protocol_oversize', $exception->publicCode());
 });
 
-test('dvrip_rejects_malformed_json', function (): void {
+test('dvrip_rejects_malformed_json', static function (): void {
     loadDvripFramingClasses();
-    $codec = new DvripPacketCodec();
+    $codec     = new DvripPacketCodec();
     $exception = assertThrows(
         static fn () => $codec->decodePayload("{broken}\n\0"),
         DvripException::class
@@ -200,9 +209,9 @@ test('dvrip_rejects_malformed_json', function (): void {
     assertSameValue('protocol_json', $exception->publicCode());
 });
 
-test('dvrip_accepts_camera_control_byte_enums_inside_json_strings', function (): void {
+test('dvrip_accepts_camera_control_byte_enums_inside_json_strings', static function (): void {
     loadDvripFramingClasses();
-    $codec = new DvripPacketCodec();
+    $codec   = new DvripPacketCodec();
     $payload = '{"Name":"NetWork.Wifi","NetWork.Wifi":{"Auth":"'
         . "\x01"
         . '","EncrypType":"'
@@ -215,7 +224,7 @@ test('dvrip_accepts_camera_control_byte_enums_inside_json_strings', function ():
     assertSameValue("\x06", $decoded['NetWork.Wifi']['EncrypType']);
 });
 
-test('stream_transport_maps_timeout_to_stable_code', function (): void {
+test('stream_transport_maps_timeout_to_stable_code', static function (): void {
     loadDvripFramingClasses();
     [$transport, $peer] = socketTransportPair();
 
@@ -225,22 +234,25 @@ test('stream_transport_maps_timeout_to_stable_code', function (): void {
             DvripException::class
         );
         assertSameValue('transport_timeout', $exception->publicCode());
-    } finally {
+    }
+    finally {
         fclose($peer);
         $transport->close();
     }
 });
 
-test('stream_transport_enforces_total_read_deadline_across_fragments', function (): void {
+test('stream_transport_enforces_total_read_deadline_across_fragments', static function (): void {
     loadDvripFramingClasses();
     $transport = fragmentedTransport('abcdefghij', 1, 0.1, 60_000);
+
     try {
         $exception = assertThrows(
             static fn () => $transport->readExact(10),
             DvripException::class
         );
         assertSameValue('transport_timeout', $exception->publicCode());
-    } finally {
+    }
+    finally {
         $transport->close();
     }
 });

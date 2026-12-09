@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace alina\Services\FileJob;
 
 use Closure;
+use Exception;
 use Ratchet\ConnectionInterface;
 use Ratchet\MessageComponentInterface;
 use SplObjectStorage;
@@ -19,7 +20,7 @@ final class FileJobServer implements MessageComponentInterface
     public function __construct(private readonly FileJobStorage $storage, ?callable $now = null)
     {
         $this->clients = new SplObjectStorage();
-        $this->now = Closure::fromCallable($now ?? static fn (): int => time());
+        $this->now     = Closure::fromCallable($now ?? static fn (): int => time());
     }
 
     public function onOpen(ConnectionInterface $conn): void
@@ -32,6 +33,7 @@ final class FileJobServer implements MessageComponentInterface
     {
         if (! $this->clients->contains($from) || ! is_string($msg) || strlen($msg) > self::MAX_MESSAGE_BYTES) {
             $this->error($from, 'Invalid file job payload.');
+
             return;
         }
 
@@ -40,27 +42,34 @@ final class FileJobServer implements MessageComponentInterface
         }
         catch (Throwable) {
             $this->error($from, 'Invalid file job payload.');
+
             return;
         }
 
         if (! is_array($data) || array_is_list($data)) {
             $this->error($from, 'Invalid file job payload.');
+
             return;
         }
 
-        $type = $data['type'] ?? null;
+        $type     = $data['type']     ?? null;
         $publicId = $data['publicId'] ?? null;
+
         if (! is_string($publicId) || ! preg_match('/^[A-Za-z0-9-]{1,64}$/D', $publicId)) {
             $this->error($from, 'Invalid file job identifier.');
+
             return;
         }
 
         if ($type === 'subscribe') {
             $this->subscribe($from, $data, $publicId);
+
             return;
         }
+
         if ($type === 'status') {
             $this->status($from, $publicId);
+
             return;
         }
 
@@ -74,7 +83,7 @@ final class FileJobServer implements MessageComponentInterface
         }
     }
 
-    public function onError(ConnectionInterface $conn, \Exception $e): void
+    public function onError(ConnectionInterface $conn, Exception $e): void
     {
         error_log('File job socket error: ' . $e->getMessage());
         $this->onClose($conn);
@@ -84,12 +93,14 @@ final class FileJobServer implements MessageComponentInterface
     public function publishJob(string $publicId): void
     {
         $snapshot = $this->storage->snapshot($publicId);
+
         if ($snapshot === null) {
             return;
         }
 
         foreach ($this->clients as $client) {
             $state = $this->clients[$client];
+
             if (($state['publicId'] ?? null) === $publicId) {
                 $this->send($client, ['type' => 'job', 'job' => $snapshot]);
             }
@@ -99,15 +110,19 @@ final class FileJobServer implements MessageComponentInterface
     private function subscribe(ConnectionInterface $client, array $data, string $publicId): void
     {
         $userId = filter_var($data['uid'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $token = $data['token'] ?? null;
+        $token  = $data['token'] ?? null;
+
         if ($userId === false || ! is_string($token) || strlen($token) < 10 || strlen($token) > 512) {
             $this->error($client, 'File job not found or access denied.');
+
             return;
         }
 
         $snapshot = $this->storage->authorizedSnapshot($publicId, (int) $userId, $token, ($this->now)());
+
         if ($snapshot === null) {
             $this->error($client, 'File job not found or access denied.');
+
             return;
         }
 
@@ -118,14 +133,18 @@ final class FileJobServer implements MessageComponentInterface
     private function status(ConnectionInterface $client, string $publicId): void
     {
         $state = $this->clients[$client];
+
         if (($state['publicId'] ?? null) !== $publicId) {
             $this->error($client, 'Subscribe to the file job first.');
+
             return;
         }
 
         $snapshot = $this->storage->snapshot($publicId);
+
         if ($snapshot === null) {
             $this->error($client, 'File job not found or access denied.');
+
             return;
         }
         $this->send($client, ['type' => 'job', 'job' => $snapshot]);

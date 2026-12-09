@@ -7,6 +7,7 @@ use alina\mvc\Model\like as mLike;
 use alina\mvc\Model\notification;
 use alina\mvc\View\html as htmlAlias;
 use alina\Utils\Request as Request;
+use InvalidArgumentException;
 
 class Like
 {
@@ -23,11 +24,12 @@ class Like
         AlinaRejectIfNotLoggedIn();
 
         if (Request::obj()->isPostPutDelete($post)) {
-            $ref_table  = $post->ref_table;
-            $ref_id     = $post->ref_id;
-            $val        = (int) $post->val;
+            $ref_table = $post->ref_table;
+            $ref_id    = $post->ref_id;
+            $val       = (int) $post->val;
+
             if (! in_array($val, [-1, 1], true)) {
-                throw new \InvalidArgumentException('Reaction must be either 1 or -1.');
+                throw new InvalidArgumentException('Reaction must be either 1 or -1.');
             }
             $mLikeAttrs = $this->model->getOne([
                 'ref_table' => $ref_table,
@@ -44,7 +46,8 @@ class Like
                     'bind_id'  => $mLikeAttrs->id,
                 ]);
                 $CurrentUserReaction = 0;
-            } elseif (! empty($mLikeAttrs->id)) {
+            }
+            elseif (! empty($mLikeAttrs->id)) {
                 $this->model->updateById(['id' => $mLikeAttrs->id, 'val' => $val]);
                 (new notification())->delete([
                     'bind_tbl' => 'like',

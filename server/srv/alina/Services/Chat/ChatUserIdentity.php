@@ -8,7 +8,10 @@ final class ChatUserIdentity
 {
     public static function type(string $senderType, string $senderId): string
     {
-        if ($senderType !== 'user_service') return $senderType;
+        if ($senderType !== 'user_service') {
+            return $senderType;
+        }
+
         return ctype_digit($senderId) ? 'user' : 'guest';
     }
 }

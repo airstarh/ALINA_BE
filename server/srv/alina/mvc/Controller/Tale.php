@@ -275,7 +275,7 @@ class Tale
         $rootTaleId = (int)($comment->root_tale_id ?? 0);
 
         if (
-            ($comment->type ?? null) !== 'COMMENT'
+            ($comment->type ?? null)       !== 'COMMENT'
             || (int)($comment->level ?? 0) !== 1
             || $rootTaleId < 1
             || (int)($comment->answer_to_tale_id ?? 0) !== $rootTaleId
@@ -390,7 +390,7 @@ class Tale
             $answerIds = array_values(array_unique(array_filter(array_map('intval', $answerIds))));
 
             if (count($answerIds) === 1) {
-                $rootTaleId = $answerIds[0];
+                $rootTaleId    = $answerIds[0];
                 $pinnedComment = (new taleAlias())->getOneWithReferences(array_merge($conditions, [
                     ['tale.root_tale_id', '=', $rootTaleId],
                     ['tale.answer_to_tale_id', '=', $rootTaleId],
@@ -408,6 +408,7 @@ class Tale
         $collection = $this->processResponse($conditions, $sort, $pageSze, $page, $answer_to_tale_ids);
         ########################################
         $vd->tale = $collection->toArray();
+
         ########################################
         if (! empty($answer_to_tale_ids)) {
             GlobalRequestStorage::set('pinned_comment', $pinnedComment);

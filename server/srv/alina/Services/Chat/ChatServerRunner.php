@@ -52,7 +52,7 @@ class ChatServerRunner
             // Protocol ping/pong keeps idle proxy tunnels active; browsers reply
             // automatically, including when the chat tab has no new messages.
             $webSocket->enableKeepAlive($loop, 20);
-            $httpServer  = new HttpServer($webSocket);
+            $httpServer = new HttpServer($webSocket);
 
             // SocketServer takes the context second and the event loop third.
             $socket = new SocketServer("{$this->host}:{$this->port}", [], $loop);
