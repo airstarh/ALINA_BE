@@ -114,9 +114,4 @@ services:
             - SETGID
         init: true
 
-    certbot:
-        image: certbot/certbot:latest
-        container_name: cnt_alinaF_certbot
-        volumes: *vol-nginx
-        networks:
-            - alina_network
+

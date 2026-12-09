@@ -4,7 +4,7 @@ docker compose \
   -f dc.core.part_000.yml \
   -f dc.env.prod.yml \
   run --rm \
-  certbot \
+  srv_alina_certbot \
   certonly \
   --webroot \
   --webroot-path=/var/www/certbot \
