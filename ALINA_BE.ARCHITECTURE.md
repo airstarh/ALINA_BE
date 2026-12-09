@@ -7,16 +7,15 @@ Project consists of several folders.
 ## ALIN_BE (back-end core)
     - Docker (Conductor of all things described below)
         - Core
-            - Nginx
-            - MySQL
-            - PHP (fpm for web API)
-            - PHP (web-socket for text chat)
-            - PHP (web-socket FFMPEG video files upload and compression)
-        - optional Video Chat WebRTC
-            - signal (Node.js web-socket/long-poll server)
-        - optional IP Cameras:
-            - PHP (web-socket)
-            - go2rtc (stream)
+            - dc.core.part_000.yml
+            - dc.core.part_001.yml
+        - Video Chat (optional)
+            - dc.mcs.videochatrooms.yml
+        - IP Cameras service (optional, used in homelab)
+            - dc.mcs.ipcameras.yml
+        - Environment correction. Required only 1 of. Depends on prod/dev/...
+            - dc.env.dev.yml
+            - dc.env.prod.yml
 
 
 ## ALIN_FE (frontend core)
