@@ -116,7 +116,7 @@ services:
 
     certbot:
         image: certbot/certbot:latest
-        container_name: alina_certbot
+        container_name: cnt_alinaF_certbot
         volumes: *vol-nginx
         networks:
             - alina_network
