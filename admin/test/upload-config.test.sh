@@ -49,8 +49,8 @@ assert_line "$NGINX_LOCATION" "    fastcgi_request_buffering off;"
 assert_line "$NGINX_LOCATION" "    fastcgi_send_timeout 14400s;"
 assert_line "$NGINX_LOCATION" "    fastcgi_read_timeout 14400s;"
 assert_line "$NGINX_LOCATION" 'location ~* \.(mp3|mp4|m4v|webm|mov|avi|wav|flac|m4a|ogg|oga|aac)$ {'
-assert_line "$NGINX_LOCATION" "    limit_rate_after 2m;"
-assert_line "$NGINX_LOCATION" "    limit_rate 10m;"
+assert_absent_line "$NGINX_LOCATION" "    limit_rate_after 2m;"
+assert_absent_line "$NGINX_LOCATION" "    limit_rate 10m;"
 assert_absent_line "$NGINX_LOCATION" "    add_header Accept-Ranges bytes;"
 assert_absent_line "$NGINX_LOCATION" '    add_header Cache-Control "public, immutable, max-age=31536000";'
 assert_line "$COMPOSE_CONF" "        mem_limit: 768M"
