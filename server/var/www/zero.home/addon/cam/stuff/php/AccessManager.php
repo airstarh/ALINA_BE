@@ -384,7 +384,7 @@ final class AccessManager
             $seen['services'][$row['id']] = true;
             $finalPorts[$row['id']]       = $row['port'];
             $plan['services'][]           = $row + ['kind' => 'service', 'key' => $row['id'], 'path' => $paths[$row['id']],
-                'command'                        => $row['id'] === 'onvif' && $paths[$row['id']] === ['Port'] ? 'OEMcfg.Correspondent' : 'NetWork'];
+            'command'                                      => $row['id'] === 'onvif' && $paths[$row['id']] === ['Port'] ? 'OEMcfg.Correspondent' : 'NetWork'];
         }
 
         if (count($finalPorts) !== count(array_unique($finalPorts))) {

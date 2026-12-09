@@ -234,15 +234,15 @@ test('ptz_api_preserves_stop_failure_message_for_browser_lockout', static functi
     try {
         $reader->systemFunction['OtherFunction']['SupportPTZDirectionControl'] = true;
         $api                                                                   = new Api(Config::load($path), static fn (string $id, array $camera): CameraService => new CameraService(
-                $reader,
-                $id,
-                $camera['name'],
-                $camera,
-                null,
-                static function (): void {
-                    throw new DvripException('ptz_stop_failed', 'fixture');
-                }
-            ));
+            $reader,
+            $id,
+            $camera['name'],
+            $camera,
+            null,
+            static function (): void {
+                throw new DvripException('ptz_stop_failed', 'fixture');
+            }
+        ));
         $response = $api->handle(['action' => 'ptz-command', 'camera' => 'balcon'], [
             'operation' => 'move', 'direction' => 'right', 'speed' => 'low', 'durationMs' => 180,
         ], 'POST');

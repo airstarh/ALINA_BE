@@ -12,7 +12,7 @@ final class CameraAccess
     {
         $common   = $network['NetCommon'] ?? [];
         $defaults = ['dvrip' => $camera['dvrip']['port'], 'http' => $common['HttpPort'] ?? 80,
-            'https'          => $common['SSLPort']                                               ?? 443, 'rtsp' => $network['RTSP']['Server']['Port'] ?? 554, 'onvif' => 8899];
+            'https'          => $common['SSLPort']                                      ?? 443, 'rtsp' => $network['RTSP']['Server']['Port'] ?? 554, 'onvif' => 8899];
 
         foreach ($camera['access']['ports'] ?? [] as $key => $port) {
             $defaults[$key] = $port;

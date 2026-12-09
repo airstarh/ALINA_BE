@@ -10,6 +10,6 @@ docker compose \
         server/srv/alina_consumers \
         server/srv/alina \
         server/var/www \
-        --config=.php-cs-fixer.dist.php \
+        --config=.php-cs-fixer.alina.php \
         --cache-file=/tmp/.php-cs-fixer.cache \
         --allow-risky=yes

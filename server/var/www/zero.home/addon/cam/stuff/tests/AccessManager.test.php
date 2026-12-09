@@ -57,7 +57,7 @@ final class AccessManagerFixture implements DvripReader
             $this->network = $value;
         }
 
-return true;
+        return true;
     }
 
     public function writeGroup(?string $original, array $group): void
