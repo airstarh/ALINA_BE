@@ -42,7 +42,7 @@ services:
             - FOWNER
             - KILL
 
-    mysql:
+    srv_alina_mysql:
         restart: unless-stopped
         env_file: _GITOUT/env/.env
         image: mysql:8.4.13

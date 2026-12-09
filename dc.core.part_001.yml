@@ -86,7 +86,7 @@ services:
             - "8083"
         env_file: _GITOUT/env/.env
         depends_on:
-            mysql:
+            srv_alina_mysql:
                 condition: service_healthy
         volumes:
             - ./server/srv/:/srv/:ro
