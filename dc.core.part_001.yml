@@ -35,12 +35,12 @@ services:
         tmpfs:
             - /tmp
 
-    php82chat:
+    srv_alina_php_chat:
         build:
             context: ./Dockerfile.d/dockerfile_cnt_alina_php
             args:
                 INSTALL_XDEBUG: "false"
-        container_name: alina_php82chat
+        container_name: cnt_alina_php82chat
         restart: unless-stopped
         mem_limit: 128M
         expose:
