@@ -5,7 +5,7 @@ docker compose \
     -f dc.env.dev.yml \
     run --rm \
     -v "$PWD/server/srv/alina/composer.json:/apps/composer.json:ro" \
-    php-cs-fixer fix \
+    srv_alina_php_cs_fixer \
         server/srv/alina_consumers \
         server/srv/alina \
         server/var/www \
