@@ -44,7 +44,7 @@
 **Interfaces:**
 - Produces: `LiveStream::relayName(string $cameraId): string`.
 - Produces: `LiveStream::relaySource(string $cameraId): string`, including explicit `#transport=udp|tcp`.
-- Produces: `Go2rtcClient::__construct(string $baseUrl = 'http://go2rtc:1984/cam-stream', ?Closure $request = null)`.
+- Produces: `Go2rtcClient::__construct(string $baseUrl = 'http://srv_alina_go2rtc:1984/cam-stream', ?Closure $request = null)`.
 - Produces: `Go2rtcClient::upsert(string $name, string $source): void` using `PUT /api/streams`.
 
 - [ ] **Step 1: Add failing relay-source tests**

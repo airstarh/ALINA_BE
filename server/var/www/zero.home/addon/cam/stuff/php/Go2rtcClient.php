@@ -14,7 +14,7 @@ final class Go2rtcClient
     private const TIMEOUT_SECONDS = 2.0;
 
     public function __construct(
-        private string $baseUrl = 'http://go2rtc:1984/cam-stream',
+        private string $baseUrl = 'http://srv_alina_go2rtc:1984/cam-stream',
         private ?Closure $request = null,
     ) {
         $this->baseUrl = rtrim($this->baseUrl, '/');

@@ -14,7 +14,7 @@ test('go2rtc client creates a missing stream once and reuses it for later viewer
 
     $requests = [];
     $client = new Go2rtcClient(
-        'http://go2rtc:1984/cam-stream/',
+        'http://srv_alina_go2rtc:1984/cam-stream/',
         static function (string $method, string $url, float $timeout) use (&$requests): array {
             $requests[] = compact('method', 'url', 'timeout');
             if ($method === 'GET') {

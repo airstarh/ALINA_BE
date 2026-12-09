@@ -19,7 +19,7 @@ final class LiveRecorder
         private LiveStream $live,
         private Go2rtcClient $relay,
         private string $stateDirectory = '/tmp',
-        private string $relayBaseUrl = 'http://go2rtc:1984/cam-stream',
+        private string $relayBaseUrl = 'http://srv_alina_go2rtc:1984/cam-stream',
         ?Closure $openStream = null,
         ?Closure $clock = null,
     ) {
