@@ -15,6 +15,14 @@
 - UI element placement and CSS class names are deliberately non-contractual. Do not add tests, source-text checks, or other contracts that enforce element placement or class names unless the user explicitly requests such a contract.
 - Do not execute deploy, backup, restore, rsync, Docker, certificate, permission-changing, or other operational admin actions unless the user explicitly requests that operation. Static checks, dry dispatch, and `admin/test/*.test.sh` are safe.
 
+## Development content contract
+
+All docs, superpowers, md-files, tests are stored in ./_GITOUT/_DEVONLY folder.
+./_GITOUT/_DEVONLY inner folder structure follows this project root structure.
+Thus files and folders right in ./_GITOUT/_DEVONLY are related to this project root.
+Files and folders in: ./_GITOUT/_DEVONLY/server/srv/alina/tests/ are related to: ./server/srv/alina/tests/ of this project.
+Files and folders in ./_GITOUT/_DEVONLY do never gain prod or even remote repository.
+
 ## Admin command architecture
 
 The canonical command format is:
