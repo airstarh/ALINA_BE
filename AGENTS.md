@@ -110,3 +110,5 @@ done
 ```
 
 Also use `bash -n`, ShellCheck, and `git diff --check` for affected shell files. These checks must not be replaced by executing operational actions.
+
+In git history: if commit message is "dev" that means commit relates to a previous commit, which message is not dev.
