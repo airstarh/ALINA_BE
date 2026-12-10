@@ -1,49 +1,69 @@
 # ALINA architecture
 
-[Disclaimer: on the moment of creation this document.]
+> This document describes the current repository layout and deployment model.
 
-Current version is presented as Monolith since is managed by only one developer, but on demand could be split in Microservices, which is reflected below.
+ALINA is currently deployed as a modular monolith. This keeps development and
+operations manageable for a single developer while allowing optional services
+to be enabled independently and extracted into separate deployments if needed.
 
-## ALIN_BE (back-end core)
+## ALINA_BE: backend and deployment core
 
-    - Docker compose files (Conductor of all things described below)
-        - Core
-            - dc.core.part_000.yml
-            - dc.core.part_001.yml
+`ALINA_BE` contains the PHP backend, runtime configuration, persistent data
+layout, and Docker Compose definitions that assemble the application.
 
-        - Video Chat microservice (optional)
-            - dc.mcs.videochatrooms.yml
+### Docker Compose layout
 
-        - IP Cameras microservice (optional, used in homelab)
-            - dc.mcs.ipcameras.yml
+The deployment is composed from multiple files:
 
-        - Environment correction. Required only 1 of. Depends on prod/dev/...
-            - dc.env.dev.yml
-            - dc.env.prod.yml
+- `dc.core.part_000.yml` defines the shared network, Nginx, and MySQL services.
+- `dc.core.part_001.yml` defines the PHP-FPM application service and the PHP
+  chat and upload workers.
+- `dc.mcs.videochatrooms.yml` optionally adds the Node.js video signalling
+  service from the adjacent `ALINA_V/020.d` repository directory.
+- `dc.mcs.ipcameras.yml` optionally adds the homelab IP-camera services,
+  including the PHP camera service and go2rtc.
+- Exactly one environment overlay completes the configuration:
+  - `dc.env.dev.yml` exposes development ports, enables Xdebug, mounts backend
+    tests, and adds PHP CS Fixer.
+  - `dc.env.prod.yml` configures production mode, public HTTP/HTTPS ports, and
+    Certbot.
 
-        - Folders
-            - server - prod execution core. All thhings are built here.
-            - admin - bash scripts for system administration: builds, code-fixers, deployments, etc.
-            - database - MySQL files.
-            - server_specific - a layer for ./server for extensions and overides.
-            - Dockerfile.d - Docerfiles storage.
-            - _GITOUT - place that stores secrets, documentations, tests. It is left beyond the main repository for security and design reasons.
+The scripts under `admin/` select and combine these files for each environment.
 
-## ALIN_FE (Core Frontend)
-    - built into: *ALINA_BE/server/ver/www/[A_PROJECT_NAME]/apps/vue*.
-    - based on Vue.js 3.
-    - Stored in separate repository [XXX LINK XXX].
+### Repository layout
 
-## ALINA_V (Video Chat Font and Back ends)
-    - Video Stream is based on WebRTC
-    - Vue.js 3 Frontend.
-    - Node.js back-end.
-    - Nowhere publicsed. Contact to me in order to descuss service. vsevolod.azovsky@gmail.com
-    - [XXX DEMO XXX]
+- `server/` contains the runtime tree: application source, consumer-specific
+  code, web roots, service configuration, logs, and temporary data.
+- `admin/` contains profile-aware Bash tooling for development, validation,
+  deployment, maintenance, and system administration.
+- `database/` contains persistent MySQL data and temporary database storage.
+- `server_specific/` contains configuration layered onto service images, such
+  as PHP and PHP-FPM configuration.
+- `Dockerfile.d/` contains Docker build contexts and Dockerfiles.
+- `_GITOUT/` contains local environment data and development-only material that
+  must not enter the production or remote repository. This includes secrets in
+  `_GITOUT/env/` and documentation and tests in `_GITOUT/_DEVONLY/`.
 
-    - **ALINA_V/010.d**
-        - built into: ALINA_BE/server/ver/www/[A_PROJECT_NAME]/apps/vue3video
-        - Vue 3 UI/UX frontend of video chat
+## ALINA_FE: core frontend
 
-    - *ALINA_V/020.d*
-        - Node.js signalling web-socket/long-poll server for video chat.
+`ALINA_FE` is a separate repository containing the Vue 3 single-page
+application. Its build output is placed in:
+
+```text
+ALINA_BE/server/var/www/<project>/apps/vue/
+```
+
+Repository: <https://github.com/airstarh/ALINA_FE>
+
+## ALINA_V: video chat frontend and backend
+
+`ALINA_V` is a separate, non-public codebase for ALINA's WebRTC video-chat
+functionality. It has two main parts:
+
+- `ALINA_V/010.d` is the Vue 3 video-chat frontend. Its build output is placed
+  in `ALINA_BE/server/var/www/<project>/apps/vue3video/`.
+- `ALINA_V/020.d` is the Node.js signalling server used by
+  `dc.mcs.videochatrooms.yml`. It supports WebSocket and long-poll signalling.
+
+For access to the video-chat code or a demonstration, contact
+<vsevolod.azovsky@gmail.com>.
