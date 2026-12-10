@@ -67,3 +67,5 @@ functionality. It has two main parts:
 
 For access to the video-chat code or a demonstration, contact
 <vsevolod.azovsky@gmail.com>.
+
+## ALINA_STORAGE - backups and data related to install, build and maintain needs
