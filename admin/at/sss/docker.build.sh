@@ -7,6 +7,6 @@ docker compose \
     -f dc.core.part_001.yml \
     -f dc.mcs.videochatrooms.yml \
     -f dc.env.prod.yml \
-    build --no-cache
+    build --no-cache srv_alina_php
 
 alina_sudo "${ALINA_ADMIN}/at/sss/perms.sh"

@@ -1,5 +1,6 @@
 services:
     srv_alina_php:
+        image: img_alina_php:8.5.12
         build:
             context: ./Dockerfile.d/dockerfile_cnt_alina_php
         restart: unless-stopped
@@ -36,10 +37,7 @@ services:
             - /tmp
 
     srv_alina_php_chat:
-        build:
-            context: ./Dockerfile.d/dockerfile_cnt_alina_php
-            args:
-                INSTALL_XDEBUG: "false"
+        image: img_alina_php:8.5.12
         container_name: cnt_alina_php_chat
         restart: unless-stopped
         mem_limit: 128M
@@ -73,10 +71,7 @@ services:
             - alina_network
 
     srv_alina_php_upload:
-        build:
-            context: ./Dockerfile.d/dockerfile_cnt_alina_php
-            args:
-                INSTALL_XDEBUG: "false"
+        image: img_alina_php:8.5.12
         container_name: cnt_alina_php_upload
         restart: unless-stopped
         mem_limit: 512M
