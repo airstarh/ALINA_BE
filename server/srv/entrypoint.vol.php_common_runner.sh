@@ -9,8 +9,6 @@ cd /srv/alina || { echo "ERROR: /srv/alina does not exist"; exit 0; }
 mkdir -p vendor
 chown -R www-data:www-data /srv/alina/vendor || true
 
-# Пробуем composer install только при наличии интернета.
-# Проверяем доступность любого публичного DNS (можно заменить на другой хост).
 if ping -c 1 8.8.8.8 >/dev/null 2>&1; then
     composer install --no-interaction --optimize-autoloader >> /var/log/php/alina_php_entrypoint_log.log 2>&1
     if [ $? -eq 0 ]; then
