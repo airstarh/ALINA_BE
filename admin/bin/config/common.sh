@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export A_STORAGE="../STORAGE"
+export A_STORAGE="../ALINA_STORAGE"
 export SUB_SQL="backup/sql"
 export SUB_DYN="backup/dyn"
 
