@@ -59,11 +59,20 @@ for image in "${ALINA_DOCKER_IMAGES[@]}"; do
     loaded_metadata="$(docker image inspect \
         --format '{{.Id}}|{{.Os}}/{{.Architecture}}' \
         "${image}")"
-    expected_metadata="$(cut -d '|' -f 2-3 <<<"${manifest_line}")"
-    [[ "${loaded_metadata}" == "${expected_metadata}" ]] || {
-        printf 'Loaded image does not match manifest: %s\n' "${image}" >&2
+    loaded_image_id="$(cut -d '|' -f 1 <<<"${loaded_metadata}")"
+    loaded_platform="$(cut -d '|' -f 2 <<<"${loaded_metadata}")"
+    source_image_id="$(cut -d '|' -f 2 <<<"${manifest_line}")"
+
+    [[ "${loaded_platform}" == "${manifest_platform}" ]] || {
+        printf 'Loaded image has unexpected platform: %s loaded=%s expected=%s\n' \
+            "${image}" "${loaded_platform}" "${manifest_platform}" >&2
         exit 1
     }
+
+    if [[ "${loaded_image_id}" != "${source_image_id}" ]]; then
+        printf 'Note: %s has source OCI ID %s and local Docker ID %s\n' \
+            "${image}" "${source_image_id}" "${loaded_image_id}"
+    fi
 done
 
 printf 'Imported and verified %s Docker images\n' "${#ALINA_DOCKER_IMAGES[@]}"
