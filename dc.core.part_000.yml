@@ -23,7 +23,7 @@ services:
         restart: unless-stopped
         env_file: _GITOUT/env/.env
         container_name: cnt_alina_nginx
-        image: nginx:1.30.6
+        image: img_alina_nginx:1.30.6
         command: nginx -g "daemon off;"
         volumes: *vol-nginx
         networks:
@@ -45,7 +45,7 @@ services:
     srv_alina_mysql:
         restart: unless-stopped
         env_file: _GITOUT/env/.env
-        image: mysql:8.4.13
+        image: img_alina_mysql:8.4.13
         container_name: cnt_alina_mysql
         networks:
             - alina_network

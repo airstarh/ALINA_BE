@@ -8,6 +8,6 @@ docker compose \
     -f dc.mcs.videochatrooms.yml \
     -f dc.mcs.ipcameras.yml \
     -f dc.env.dev.yml \
-    up -d
+    up --pull never --no-build -d
 
 alina_sudo "${ALINA_ADMIN}/at/local/perms.sh"

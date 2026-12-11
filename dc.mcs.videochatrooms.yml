@@ -1,7 +1,7 @@
 services:
     srv_alina_signaling:
         container_name: cnt_alina_signaling
-        image: node:20-alpine
+        image: img_alina_node_signal:20-alpine
         restart: unless-stopped
         working_dir: /app
         environment:
