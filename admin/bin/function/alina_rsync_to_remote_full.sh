@@ -1,6 +1,6 @@
 #!/bin/bash
 
-alina_rsync_to_remote() {
+alina_rsync_to_remote_full() {
     local SOURCE="$1"
     local TARGET="$2"
     local log_file
@@ -125,4 +125,4 @@ alina_rsync_to_remote() {
     return $rsync_status
 }
 
-export alina_rsync_to_remote
+export alina_rsync_to_remote_full
