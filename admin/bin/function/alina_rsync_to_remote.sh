@@ -8,6 +8,15 @@ alina_rsync_to_remote() {
     log_file="$(mktemp /tmp/alina_rsync_errors.XXXXXX.log)" || return
 
     echo ""
+    echo ""
+    echo ""
+    echo ""
+    echo ""
+    echo ""
+    echo ""
+    echo ""
+    echo ""
+    echo ""
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo "RSYNC..."
     echo "📌 FROM---$SOURCE"
