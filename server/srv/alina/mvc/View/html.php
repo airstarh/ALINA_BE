@@ -56,7 +56,9 @@ class html
 
     public function page($data = null, $htmlLayout = false)
     {
-        //GlobalRequestStorage::set('viewData', $data);
+        /**
+         * Global patch for REST API (ajax) requests.
+         */
         if (Sys::isAjax() || Request::obj()->METHOD === 'CLI' || Request::obj()->DOMAIN === 'CLI') {
             return (new jsonView())->standardRestApiResponse($data);
         }
