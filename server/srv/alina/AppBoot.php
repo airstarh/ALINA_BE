@@ -38,7 +38,7 @@ final class AppBoot
         #endregion AUTOMATIC
         ##################################################
         require_once ALINA_PATH_TO_FRAMEWORK . DIRECTORY_SEPARATOR . 'App.php';
-        $config        = require(ALINA_PATH_TO_APP_CONFIG);
+        $config                = require(ALINA_PATH_TO_APP_CONFIG);
         static::$AlinaInstance = App::set($config);
     }
 

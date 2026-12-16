@@ -115,8 +115,12 @@ final class CameraSnapshot
         $status    = is_array($response) ? ($response['status'] ?? null) : null;
         $imageInfo = is_string($jpeg) ? @getimagesizefromstring($jpeg) : false;
 
-        if ($status                                                                                                                                                                                                                   !== 200 || ! is_string($jpeg) || strlen($jpeg) > self::MAX_BYTES
-                                                                                                                                                                                                                                              || ($imageInfo[2] ?? null) !== IMAGETYPE_JPEG) {
+        if (
+            $status !== 200
+            || ! is_string($jpeg)
+            || strlen($jpeg) > self::MAX_BYTES
+            || ($imageInfo[2] ?? null) !== IMAGETYPE_JPEG
+        ) {
             throw new RuntimeException('Camera did not return a JPEG snapshot.');
         }
 
