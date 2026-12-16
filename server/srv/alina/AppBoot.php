@@ -2,12 +2,14 @@
 
 namespace alina;
 
+use alina\App as App;
+
 /**
  * Bootstraps ALINA for long-running CLI applications such as the chat server.
  */
 final class AppBoot
 {
-    private static $Alina;
+    private static App $AlinaInstance;
 
     public function __construct()
     {
@@ -37,17 +39,17 @@ final class AppBoot
         ##################################################
         require_once ALINA_PATH_TO_FRAMEWORK . DIRECTORY_SEPARATOR . 'App.php';
         $config        = require(ALINA_PATH_TO_APP_CONFIG);
-        static::$Alina = app::set($config);
+        static::$AlinaInstance = App::set($config);
     }
 
-    public function app()
+    public function getAlinaInstance()
     {
-        if (! static::$Alina) {
+        if (! static::$AlinaInstance) {
             new static();
         }
 
-        return static::$Alina;
+        return static::$AlinaInstance;
     }
 }
 
-(new AppBoot())->app();
+(new AppBoot())->getAlinaInstance();
