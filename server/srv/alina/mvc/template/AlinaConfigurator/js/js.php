@@ -4,9 +4,13 @@
 $vd = $data;
 ?>
 // <script>
-window.ALINA_CONFIGURATOR = {
-<?php foreach ($vd as $key => $value): ?>
-    <?= $key?>: <?= $value?>,
-<?php endforeach; ?>
-};
+    window.ALINA_CONFIGURATOR =
+        <?= json_encode(
+            $vd,
+            JSON_PRETTY_PRINT
+            | JSON_UNESCAPED_UNICODE
+            | JSON_UNESCAPED_SLASHES
+            | JSON_THROW_ON_ERROR
+        ) ?>
+    ;
 // </script>
