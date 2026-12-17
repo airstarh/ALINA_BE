@@ -350,7 +350,9 @@ function AlinaExit($data = null)
     catch (Throwable $e) {
         error_log($e->getMessage());
     }
-    exit();
+    finally {
+        exit();
+    }
 }
 
 ##################################################
