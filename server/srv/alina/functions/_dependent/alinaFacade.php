@@ -171,6 +171,15 @@ function AlinaRejectIfNotAdminOrModerator()
     }
 }
 
+
+function AlinaRejectIfNotAjax()
+{
+    if (! Request::obj()->AJAX) {
+        AlinaReject(null, 403, ___('DENIED'));
+    }
+}
+
+
 function AlinaRedirectIfNotAjax($to = '/#/', $code = 303, $isToOrigin = false)
 {
     if (! Request::obj()->AJAX) {
