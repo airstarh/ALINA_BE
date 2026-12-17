@@ -2,6 +2,6 @@
 
 ?>
 <div class="alina-form">
-    Footer
+    Alina Default Footer
 </div>
 
