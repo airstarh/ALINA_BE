@@ -46,6 +46,28 @@ function AlinaCfgDefault($path)
     return Alina()::getConfigDefault($path);
 }
 
+function AlinaCfgResolve($rawConfig)
+{
+    if ($rawConfig instanceof \Closure) {
+        return AlinaCfgResolve($rawConfig());
+    }
+
+    if (is_object($rawConfig)) {
+        return (object) AlinaCfgResolve(get_object_vars($rawConfig));
+    }
+
+    if (! is_array($rawConfig)) {
+        return $rawConfig;
+    }
+
+    $res = [];
+    foreach ($rawConfig as $key => $value) {
+        $res[$key] = AlinaCfgResolve($value);
+    }
+
+    return $res;
+}
+
 function AlinaGetNowInDbFormat()
 {
     if (defined('ALINA_TIME')) {
@@ -146,7 +168,8 @@ function AlinaReject($page = null, $code = 403, $message = 'ACCESS DENIED', $mes
 function AlinaRejectIfNotLoggedIn($code = 302)
 {
     if (! AlinaAccessIfLoggedIn()) {
-        AlinaReject(AlinaCfg('frontend/login'), $code);
+        $path = AlinaFePath('login');
+        AlinaReject($path, $code);
     }
 }
 
@@ -238,7 +261,6 @@ function AlinaDefineTagRelAlternateUrl()
     $parts  = [
         $domain,
         AlinaCfg('frontend/path'),
-        // '/#/',
         Router::obj()->pathSys,
     ];
 
