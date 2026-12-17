@@ -23,6 +23,8 @@ class Auth
      */
     public function actionLogin()
     {
+        AlinaRejectIfNotAjax();
+
         $CU = CurrentUser::obj();
 
         ##################################################
@@ -94,6 +96,9 @@ class Auth
      */
     public function actionRegister()
     {
+        AlinaRejectIfNotAjax();
+
+
         ##################################################
         $path = \alina\Utils\FS::buildPathFromBlocks(
             AlinaCfg('frontend/path'),
