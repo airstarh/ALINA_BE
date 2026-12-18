@@ -286,11 +286,11 @@ function AlinaFeHtml(): string
         throw new RuntimeException('Cannot read the Vue application entry file.');
     }
 
-    $title = AlinaCfgResolve(AlinaCfg('frontend/VITE_APP_ALINA_TITLE'));
+    $title = AlinaCfgResolve(AlinaCfg('frontend/ALINA_FE_TITLE'));
     $analytics = ALINA_WEB_PATH . '/kiss/searchengiines/000.php';
 
     return strtr($html, [
-        'PHP_REPLACE_VITE_APP_ALINA_TITLE' => htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        'PHP_REPLACE_ALINA_FE_TITLE' => htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         '<!--PHP_REPLACE_ANALYTICS-->'     => is_file($analytics) ? Sys::template($analytics) : '',
     ]);
 }

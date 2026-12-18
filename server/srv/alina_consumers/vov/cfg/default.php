@@ -14,12 +14,15 @@ return [
         'structure'              => [],
     ],
     'frontend' => [
-        'VITE_APP_ALINA_FOLDER'           => '_specific/vov',
-        'VITE_APP_ALINA_TITLE'            => 'Осетровский плацдарм',
-        'VITE_APP_ALINA_NAME'             => 'Осетровский плацдарм',
-        'VITE_APP_ALINA_NAME_SHORT'       => 'Осетровский плацдарм',
-        'VITE_APP_ALINA_NAME_DESCRIPTION' => 'Мемориальный комплекс "Осетровский плацдарм"',
-        'VITE_APP_ALINA_MENU_TOOL'        => 0,
-        'VITE_APP_ALINA_MENU_REGISTRATION' => 0,
+        'ALINA_FE_ANALYTICS'         => [
+            'yandexMetrika' => 91541361,
+        ],
+        'ALINA_FE_FOLDER'            => '_specific/vov',
+        'ALINA_FE_TITLE'             => 'Осетровский плацдарм',
+        'ALINA_FE_NAME'              => 'Осетровский плацдарм',
+        'ALINA_FE_NAME_SHORT'        => 'Осетровский плацдарм',
+        'ALINA_FE_NAME_DESCRIPTION'  => 'Мемориальный комплекс "Осетровский плацдарм"',
+        'ALINA_FE_MENU_TOOL'         => 0,
+        'ALINA_FE_MENU_REGISTRATION' => 0,
     ],
 ];
