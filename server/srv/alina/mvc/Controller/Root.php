@@ -13,8 +13,7 @@ class Root
      */
     public function actionIndex()
     {
-        require_once ALINA_WEB_PATH . '/apps/vue/index.html';
-        AlinaExit('frontend');
+        AlinaEcho(AlinaFeHtml());
     }
 
     public function actionVideo()
@@ -25,8 +24,7 @@ class Root
 
     public function actionFrontend()
     {
-        require_once ALINA_WEB_PATH . '/apps/vue/index.html';
-        AlinaExit('frontend');
+        AlinaEcho(AlinaFeHtml());
     }
 
     public function actionIndex2()

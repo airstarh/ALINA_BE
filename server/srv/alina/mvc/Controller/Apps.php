@@ -13,8 +13,7 @@ class Apps
      */
     public function actionVue()
     {
-        require_once ALINA_WEB_PATH . '/apps/vue/index.html';
-        AlinaExit('frontend');
+        AlinaEcho(AlinaFeHtml());
     }
 
     public function actionVue3video()

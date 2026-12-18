@@ -279,6 +279,22 @@ function AlinaDefineTagRelCanonicalUrl()
     return implode('', $parts);
 }
 
+function AlinaFeHtml(): string
+{
+    $html = file_get_contents(ALINA_WEB_PATH . '/apps/vue/index.html');
+    if ($html === false) {
+        throw new RuntimeException('Cannot read the Vue application entry file.');
+    }
+
+    $title = AlinaCfgResolve(AlinaCfg('frontend/VITE_APP_ALINA_TITLE'));
+
+    return str_replace(
+        'PHP_REPLACE_VITE_APP_ALINA_TITLE',
+        htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        $html
+    );
+}
+
 function AlinaFePath($routeName)
 {
     $frontend = AlinaCfg('frontend');
