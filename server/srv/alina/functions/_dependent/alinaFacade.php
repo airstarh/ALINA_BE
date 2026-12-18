@@ -287,12 +287,12 @@ function AlinaFeHtml(): string
     }
 
     $title = AlinaCfgResolve(AlinaCfg('frontend/VITE_APP_ALINA_TITLE'));
+    $analytics = ALINA_WEB_PATH . '/kiss/searchengiines/000.php';
 
-    return str_replace(
-        'PHP_REPLACE_VITE_APP_ALINA_TITLE',
-        htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-        $html
-    );
+    return strtr($html, [
+        'PHP_REPLACE_VITE_APP_ALINA_TITLE' => htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        '<!--PHP_REPLACE_ANALYTICS-->'     => is_file($analytics) ? Sys::template($analytics) : '',
+    ]);
 }
 
 function AlinaFePath($routeName)

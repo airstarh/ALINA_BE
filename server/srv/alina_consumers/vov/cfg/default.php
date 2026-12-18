@@ -14,6 +14,7 @@ return [
         'structure'              => [],
     ],
     'frontend' => [
+        'VITE_APP_ALINA_FOLDER'           => '_specific/vov',
         'VITE_APP_ALINA_TITLE'            => 'Осетровский плацдарм',
         'VITE_APP_ALINA_NAME'             => 'Осетровский плацдарм',
         'VITE_APP_ALINA_NAME_SHORT'       => 'Осетровский плацдарм',

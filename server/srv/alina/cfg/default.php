@@ -104,6 +104,7 @@ return [
         'feed'                              => '/tale/feed',
         'taleUpsert'                        => '/tale/upsert',
         'taleNew'                           => '/tale/new',
+        'VITE_APP_ALINA_FOLDER'             => '_specific/default',
         'VITE_APP_ALINA_TITLE'              => 'DEVELOPMENT TITLE',
         'VITE_APP_ALINA_NAME'               => 'DEVELOPMENT NAME',
         'VITE_APP_ALINA_NAME_SHORT'         => 'DEV',

@@ -14,6 +14,7 @@ return [
         'structure'              => [],
     ],
     'frontend' => [
+        'VITE_APP_ALINA_FOLDER'           => '_specific/zero',
         'VITE_APP_ALINA_TITLE'            => 'ZERO',
         'VITE_APP_ALINA_NAME'             => 'ZERO',
         'VITE_APP_ALINA_NAME_SHORT'       => 'Z',
