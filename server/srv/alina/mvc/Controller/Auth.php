@@ -32,10 +32,7 @@ class Auth
             Sys::redirect('/');
         }
         ##################################################
-        $path = \alina\Utils\FS::buildPathFromBlocks(
-            AlinaCfg('frontend/path'),
-            AlinaCfg('frontend/login'),
-        );
+        $path = AlinaFePath('login');
         AlinaRedirectIfNotAjax($path, 303, true);
         ##################################################
         $vd = (object)[
@@ -100,10 +97,7 @@ class Auth
 
 
         ##################################################
-        $path = \alina\Utils\FS::buildPathFromBlocks(
-            AlinaCfg('frontend/path'),
-            AlinaCfg('frontend/register'),
-        );
+        $path = AlinaFePath('register');
         AlinaRedirectIfNotAjax($path, 303, true);
         ##################################################
         $vd = (object)[
@@ -154,11 +148,7 @@ class Auth
 
         ##################################################
         if (! Request::obj()->AJAX) {
-            $path = \alina\Utils\FS::buildPathFromBlocks(
-                AlinaCfg('frontend/path'),
-                AlinaCfg('frontend/profile'),
-                $id
-            );
+            $path = AlinaFePath('profile');
             AlinaRedirectIfNotAjax($path, 303, true);
         }
         ##################################################
@@ -173,10 +163,7 @@ class Auth
         if (Request::obj()->isPostPutDelete($post)) {
             $id = $post->id;
             ##################################################
-            $path = \alina\Utils\FS::buildPathFromBlocks(
-                AlinaCfg('frontend/path'),
-                AlinaCfg('frontend/profile'),
-            );
+            $path = AlinaFePath('profile');
             AlinaRedirectIfNotAjax($path, 303, true);
 
             ##################################################
@@ -325,10 +312,7 @@ class Auth
     public function actionResetPasswordRequest()
     {
         ##################################################
-        $path = \alina\Utils\FS::buildPathFromBlocks(
-            AlinaCfg('frontend/path'),
-            AlinaCfg('frontend/resetPasswordRequest'),
-        );
+        $path = AlinaFePath('resetPasswordRequest');
         AlinaRedirectIfNotAjax($path, 303, true);
         ##################################################
         $vd = (object)[
@@ -373,10 +357,7 @@ class Auth
     public function actionResetPasswordWithCode()
     {
         ##################################################
-        $path = \alina\Utils\FS::buildPathFromBlocks(
-            AlinaCfg('frontend/path'),
-            AlinaCfg('frontend/resetPasswordWithCode'),
-        );
+        $path = AlinaFePath('resetPasswordWithCode');
         AlinaRedirectIfNotAjax($path, 303, true);
         ##################################################
         $rd = Request::obj()->R;
@@ -432,10 +413,7 @@ class Auth
     public function actionChangePassword()
     {
         ##################################################
-        $path = \alina\Utils\FS::buildPathFromBlocks(
-            AlinaCfg('frontend/path'),
-            AlinaCfg('frontend/changePassword'),
-        );
+        $path = AlinaFePath('changePassword');
         AlinaRedirectIfNotAjax('$path', 303, true);
 
         ##################################################
