@@ -18,8 +18,7 @@ class Root
 
     public function actionVideo()
     {
-        require_once ALINA_WEB_PATH . '/apps/vue3video/index.html';
-        AlinaExit('video');
+        AlinaEcho(AlinaFeHtml('vue3video'));
     }
 
     public function actionFrontend()

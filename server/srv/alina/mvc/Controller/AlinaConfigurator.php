@@ -17,9 +17,7 @@ class AlinaConfigurator
     public function actionIndex(...$arg)
     {
         header('Content-Type: application/javascript; charset=utf-8');
-
         $vd = (object) AlinaCfgResolve(AlinaCfg('frontend'));
-        #####
         AlinaEcho((new html())->piece('/AlinaConfigurator/js/js.php', $vd));
     }
 }

@@ -279,9 +279,9 @@ function AlinaDefineTagRelCanonicalUrl()
     return implode('', $parts);
 }
 
-function AlinaFeHtml(): string
+function AlinaFeHtml(string $app = 'vue'): string
 {
-    $html = file_get_contents(ALINA_WEB_PATH . '/apps/vue/index.html');
+    $html = file_get_contents(ALINA_WEB_PATH . "/apps/{$app}/index.html");
     if ($html === false) {
         throw new RuntimeException('Cannot read the Vue application entry file.');
     }

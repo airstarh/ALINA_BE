@@ -19,6 +19,7 @@ return [
         'ALINA_FE_NAME'              => 'Осетровский плацдарм',
         'ALINA_FE_NAME_SHORT'        => 'Осетровский плацдарм',
         'ALINA_FE_NAME_DESCRIPTION'  => 'Мемориальный комплекс "Осетровский плацдарм"',
+        'ALINA_FE_VIDEO_SOCKET'      => 'https://ospl1942.ru',
         'ALINA_FE_YANDEX_MAP'        => '716acc81-eeeb-4db9-a3d6-eb1d1c5f7b55',
         'ALINA_FE_YANDEX_METRIKA'    => 91541361,
         'ALINA_FE_GOOGLE_ANALYTICS'  => '',
