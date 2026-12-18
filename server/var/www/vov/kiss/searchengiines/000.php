@@ -1,5 +1,5 @@
 <?php
-$counterId = (int) AlinaCfg('frontend/ALINA_FE_ANALYTICS/yandexMetrika');
+$counterId = (int) AlinaCfg('frontend/ALINA_FE_YANDEX_METRIKA');
 if (! $counterId) {
     return;
 }
