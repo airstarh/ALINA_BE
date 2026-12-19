@@ -29,7 +29,7 @@ return [
     'vocAliasUrl'         => [
         'sitemap.xml'   => 'sitemap',
         'manifest.json' => 'Manifest',
-        'Рест_Запрос'   => 'alinaRestAccept/index',
+        'история/:p1'   => 'tale/upsert/:p1',
     ],
     'debug' => [
         'toPage' => true,
