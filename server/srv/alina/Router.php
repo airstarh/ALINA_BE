@@ -88,7 +88,7 @@ class Router
         /*
          * This will redirect user to Page's Alias
          */
-        if (AlinaCfg('forceSysPathToAlias')) {
+        if (AlinaCfg('forceSysPathToAlias') && ! Utils\Sys::isAjax()) {
             if ($this->pathAlias == $this->pathSys) {
                 $this->forcedAlias = Utils\Url::routeAccordance($this->pathSys, $this->vocAliasUrl, false);
 
