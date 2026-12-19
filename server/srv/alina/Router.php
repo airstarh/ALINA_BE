@@ -98,7 +98,7 @@ class Router
                         'query' => $this->strGetQuery,
                     ];
                     $uri = Utils\Url::un_parse_url($uri);
-                    Utils\Sys::redirect($uri);
+                    Utils\Sys::redirect($uri, 307);
                 }
             }
         }

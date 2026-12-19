@@ -340,7 +340,7 @@ class Sys
         return true;
     }
 
-    public static function redirect($page, $code = 307, $isToOrigin = false)
+    public static function redirect($page, $code = 307)
     {
         if (static::isAjax()) {
             GlobalRequestStorage::set('client_redirect', [
