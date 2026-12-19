@@ -1,4 +1,7 @@
 <?php
+
+use alina\Utils\DateTime;
+
 /** @var stdClass $data */
 
 $m = $data->user;
@@ -20,7 +23,7 @@ $m = $data->user;
                     </div>
                     <div class="row mb-1 justify-content-center align-items-center">
                         <div class="col">
-                            <?= alina\Utils\DateTime::toHumanDateTime($m->birth) ?>
+                            <?= DateTime::toHumanDateTime($m->birth) ?>
                         </div>
                     </div>
                     <div class="row mb-1 justify-content-center align-items-center">

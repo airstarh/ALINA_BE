@@ -2,6 +2,7 @@
 
 use alina\mvc\View\html;
 use alina\Utils\Data;
+use alina\Utils\Request;
 use alina\Utils\Str;
 
 if (empty($data)) {
@@ -16,7 +17,7 @@ $counter = 1;
 
 //$firstRow = reset($data);
 //$headers  = array_keys((array)$firstRow);
-$GET            = alina\Utils\Request::obj()->GET;
+$GET            = Request::obj()->GET;
 $prevRow        = [];
 $wd_assignee_id = null;
 $headers        = [];

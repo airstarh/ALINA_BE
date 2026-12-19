@@ -1,5 +1,7 @@
 <?php
 
+use alina\App;
+
 // VOV
 define('ALINA_MICROTIME', $_SERVER['REQUEST_TIME_FLOAT'] ?: microtime(true));
 define('ALINA_TIME', $_SERVER['REQUEST_TIME'] ?: time());
@@ -11,4 +13,4 @@ define('ALINA_AUTH_EXPIRES', ALINA_TIME + ALINA_MAX_TIME_DIFF_SEC);
 require_once './index-env.php';
 require_once ALINA_PATH_TO_FRAMEWORK . DIRECTORY_SEPARATOR . 'App.php';
 $config = require(ALINA_PATH_TO_APP_CONFIG);
-alina\App::set($config)->defineRoute()->mvcGo();
+App::set($config)->defineRoute()->mvcGo();

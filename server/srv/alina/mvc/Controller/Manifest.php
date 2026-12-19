@@ -2,10 +2,7 @@
 
 namespace alina\mvc\Controller;
 
-use alina\mvc\Model\tale as taleAlias;
 use alina\mvc\View\html as htmlAlias;
-use alina\Utils\Request;
-use Illuminate\Database\Query\Builder as BuilderAlias;
 
 class Manifest
 {

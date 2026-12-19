@@ -1,18 +1,20 @@
 <?php
 
 declare(strict_types=1);
+use Cam\CameraSnapshot;
+use Cam\Config;
 
 require_once __DIR__ . '/Config.php';
 require_once __DIR__ . '/CameraSnapshot.php';
 
 try {
-    $config = Cam\Config::load(dirname(__DIR__, 2) . '/config.php');
+    $config = Config::load(dirname(__DIR__, 2) . '/config.php');
     $id     = $_GET['camera'] ?? '';
 
     if (! is_string($id)) {
         throw new InvalidArgumentException('Unknown camera.');
     }
-    $jpeg = (new Cam\CameraSnapshot($config))->capture($id);
+    $jpeg = (new CameraSnapshot($config))->capture($id);
     header('Content-Type: image/jpeg');
     header('Cache-Control: no-store');
     echo $jpeg;

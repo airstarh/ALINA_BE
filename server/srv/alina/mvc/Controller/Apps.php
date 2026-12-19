@@ -2,9 +2,6 @@
 
 namespace alina\mvc\Controller;
 
-use alina\mvc\View\html;
-use alina\Watcher;
-
 class Apps
 {
     /**

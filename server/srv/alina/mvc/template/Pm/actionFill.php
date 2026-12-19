@@ -2,6 +2,7 @@
 /**@var $data array */
 
 use alina\mvc\View\html;
+use alina\Utils\DateTime;
 
 $list         = $data['list'];
 $listOfTable  = $data['listOfTable'];
@@ -86,7 +87,7 @@ $listWorkDone = $data['listWorkDone'];
                                 </thead>
                                 <?php foreach ($listWorkDone as $k => $v): ?>
                                     <tr>
-                                        <td><?= alina\Utils\DateTime::toHumanDate($v->for_date) ?></td>
+                                        <td><?= DateTime::toHumanDate($v->for_date) ?></td>
                                         <td><?= $v->{'assignee.firstname'} ?> <?= $v->{'assignee.lastname'} ?></td>
                                         <td><?= $v->amount ?></td>
                                         <td><?= $v->price_final ?></td>

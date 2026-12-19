@@ -1,6 +1,8 @@
 <?php
 
-$cu = alina\mvc\Model\CurrentUser::obj();
+use alina\mvc\Model\CurrentUser;
+
+$cu = CurrentUser::obj();
 $ua = $cu->attributes();
 ?>
 

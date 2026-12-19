@@ -2,6 +2,7 @@
 
 namespace alina\Utils\db\mysql;
 
+use alina\Utils\Sys;
 use Exception;
 use PDO;
 use stdClass;
@@ -201,7 +202,7 @@ class DbManager
             'db'        => $this->db,
         ];
         $sqlTpl = ALINA_PATH_TO_FRAMEWORK . '/Utils/db/mysql/queryTemplates/AllTableFields.php';
-        $sql    = \alina\Utils\Sys::template($sqlTpl, $o);
+        $sql    = Sys::template($sqlTpl, $o);
         $d      = $this->qExecPluck($sql);
 
         return $d;
@@ -216,7 +217,7 @@ class DbManager
             'db'        => $db,
         ];
         $sqlTpl = ALINA_PATH_TO_FRAMEWORK . '/Utils/db/mysql/queryTemplates/ColumnInformation.php';
-        $sql    = \alina\Utils\Sys::template($sqlTpl, $o);
+        $sql    = Sys::template($sqlTpl, $o);
         //$sql    = "SHOW COLUMNS FROM `{$table}`";
         $d = $this->qExecFetchAll($sql);
 

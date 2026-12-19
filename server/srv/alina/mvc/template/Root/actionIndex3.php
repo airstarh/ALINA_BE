@@ -1,4 +1,8 @@
 <?php
+
+use alina\Utils\Data;
+use alina\Utils\Html;
+
 /** @var $data stdClass */
 ?>
 <div class="container-fluid">
@@ -24,9 +28,9 @@
                                     </div>
                                     <div>
                                         <a
-                                            href="<?= alina\Utils\Html::aRef($url) ?>"
+                                            href="<?= Html::aRef($url) ?>"
                                             target="_blank"
-                                        ><?= alina\Utils\Html::aRef($url) ?>
+                                        ><?= Html::aRef($url) ?>
                                         </a>
                                     </div>
                                 </div>
@@ -43,5 +47,5 @@
 </div>
 
 <div class="ck-content">
-    <pre><?= alina\Utils\Data::hlpGetBeautifulJsonString($data) ?></pre>
+    <pre><?= Data::hlpGetBeautifulJsonString($data) ?></pre>
 </div>

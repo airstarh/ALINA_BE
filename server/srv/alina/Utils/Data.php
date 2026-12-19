@@ -8,6 +8,7 @@ use Closure;
 use DOMXpath;
 use ErrorException;
 use Exception;
+use IvoPetkov\HTML5DOMDocument;
 use stdClass;
 use Throwable;
 
@@ -918,7 +919,7 @@ class Data
         #
         $html = $v;
         #
-        $HTML5DOMDocument                     = new \IvoPetkov\HTML5DOMDocument();
+        $HTML5DOMDocument                     = new HTML5DOMDocument();
         $HTML5DOMDocument->preserveWhiteSpace = true;
         $HTML5DOMDocument->formatOutput       = false;
         $HTML5DOMDocument->loadHTML($html);

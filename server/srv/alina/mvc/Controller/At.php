@@ -7,6 +7,7 @@ use alina\Message;
 use alina\MessageAdmin;
 use alina\mvc\Model\_BaseAlinaModel;
 use alina\mvc\Model\CurrentUser;
+use alina\mvc\Model\tale;
 use alina\mvc\Model\user;
 use alina\mvc\View\html;
 use alina\mvc\View\html as htmlAlias;
@@ -18,6 +19,7 @@ use alina\Utils\FS;
 use alina\Utils\Request;
 use alina\Utils\Sys;
 use DOMXpath;
+use IvoPetkov\HTML5DOMDocument;
 use stdClass;
 
 class At
@@ -66,7 +68,7 @@ class At
         // 405 387 367
         Message::setInfo('Hello, people');
         $vd   = [];
-        $m    = new \alina\mvc\Model\tale();
+        $m    = new tale();
         $vd[] = $m->getChainOfParents(405);
         $vd[] = $m->getChainOfParents(1008);
         $vd[] = $m->getChainOfParents(1009);
@@ -252,7 +254,7 @@ class At
         $html = file_get_contents(ALINA_PATH_TO_FRAMEWORK . '/_MISC_CONTENT/_TEST_FILES_CONTENT/HTML/001.html');
         $html = 1234;
         ##################################################
-        $HTML5DOMDocument                     = new \IvoPetkov\HTML5DOMDocument();
+        $HTML5DOMDocument                     = new HTML5DOMDocument();
         $HTML5DOMDocument->preserveWhiteSpace = true;
         $HTML5DOMDocument->formatOutput       = false;
         $HTML5DOMDocument->loadHTML($html);

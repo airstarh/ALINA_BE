@@ -2,8 +2,6 @@
 
 namespace alina\mvc\Model;
 
-use alina\GlobalRequestStorage;
-
 class file extends _BaseAlinaModel
 {
     public $table        = 'file';

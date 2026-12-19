@@ -5,6 +5,7 @@ namespace alina\mvc\Controller;
 use alina\mvc\Model\CurrentUser;
 use alina\mvc\Model\like as mLike;
 use alina\mvc\Model\notification;
+use alina\mvc\Model\tale;
 use alina\mvc\View\html as htmlAlias;
 use alina\Utils\Request as Request;
 use InvalidArgumentException;
@@ -99,7 +100,7 @@ class Like
 
     private function addNotification(object $post, int $ref_id, int $likeId, int $reaction): void
     {
-        $chainOfParents    = (new \alina\mvc\Model\tale())->getChainOfParents($ref_id);
+        $chainOfParents    = (new tale())->getChainOfParents($ref_id);
         $to_id             = $chainOfParents->owner_id;
         $root_tale_id      = $chainOfParents->root_tale_id ?: $ref_id;
         $answer_to_tale_id = $chainOfParents->answer_to_tale_id ?: $ref_id;

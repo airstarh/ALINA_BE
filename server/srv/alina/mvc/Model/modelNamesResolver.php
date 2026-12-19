@@ -2,6 +2,7 @@
 
 namespace alina\mvc\Model;
 
+use alina\Utils\Resolver;
 use ErrorException;
 use Exception;
 
@@ -30,7 +31,7 @@ class modelNamesResolver
         }
 
         if (class_exists($describer)) {
-            return new $describer(['table' => \alina\Utils\Resolver::shortClassName($describer)]);
+            return new $describer(['table' => Resolver::shortClassName($describer)]);
         }
 
         //$clarifiedDescriber = '\alina\mvc\Model\\'.$describer;
@@ -40,7 +41,7 @@ class modelNamesResolver
                 AlinaCfg('mvc/structure/Model'),
                 $describer,
             ];
-            $mClassName = \alina\Utils\Resolver::buildClassNameFromBlocks($clarifiedDescriber);
+            $mClassName = Resolver::buildClassNameFromBlocks($clarifiedDescriber);
 
             if (class_exists($mClassName)) {
                 return new $mClassName();
@@ -51,7 +52,7 @@ class modelNamesResolver
                     AlinaCfgDefault('mvc/structure/Model'),
                     $describer,
                 ];
-                $mClassName = \alina\Utils\Resolver::buildClassNameFromBlocks($clarifiedDescriber);
+                $mClassName = Resolver::buildClassNameFromBlocks($clarifiedDescriber);
 
                 if (class_exists($mClassName)) {
                     return new $mClassName();

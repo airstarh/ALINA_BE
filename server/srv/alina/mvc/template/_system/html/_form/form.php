@@ -3,6 +3,8 @@
 
 use alina\mvc\View\html as htmlAlias;
 use alina\Utils\Data;
+use alina\Utils\DateTime;
+use alina\Utils\Str;
 
 $action     = @$data->action ?: '';
 $enctype    = @$data->enctype ?: 'multipart/form-data';
@@ -34,8 +36,8 @@ $sources    = $data->sources;
             : 'text';
 
         if (
-            alina\Utils\Str::startsWith($_f, '_')
-            || alina\Utils\Str::ifContains($_f, '.')
+            Str::startsWith($_f, '_')
+            || Str::ifContains($_f, '.')
         ) {
             $type = 'readonly';
         }
@@ -51,14 +53,14 @@ $sources    = $data->sources;
             $f    === 'created_at'
             || $f === 'modified_at'
         ) {
-            $v = (! empty($v)) ? alina\Utils\DateTime::toHumanDateTime($v) : null;
+            $v = (! empty($v)) ? DateTime::toHumanDateTime($v) : null;
         }
 
         if (
-            alina\Utils\Str::ifContains($f, 'date')
+            Str::ifContains($f, 'date')
         ) {
             $type = 'date';
-            $v    = (! empty($v)) ? alina\Utils\DateTime::toHumanDate($v) : null;
+            $v    = (! empty($v)) ? DateTime::toHumanDate($v) : null;
         }
 
         if ($f === 'id') {

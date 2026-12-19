@@ -3,6 +3,7 @@
 namespace alina\mvc\Controller;
 
 use alina\mvc\View\html;
+use alina\Utils\FS;
 use alina\Watcher;
 
 class Root
@@ -66,7 +67,7 @@ class Root
 
     public function actionIndex3()
     {
-        $vd = \alina\Utils\FS::dirToClassActionIndex(ALINA_PATH_TO_FRAMEWORK . '/mvc/Controller');
+        $vd = FS::dirToClassActionIndex(ALINA_PATH_TO_FRAMEWORK . '/mvc/Controller');
         AlinaEcho((new html())->page($vd));
     }
 

@@ -6,8 +6,8 @@ use alina\Message;
 use alina\Utils\Arr;
 use alina\Utils\Data;
 use alina\Utils\Request;
+use alina\Utils\Sys;
 use ErrorException;
-use Exception;
 use Throwable;
 
 trait Msg
@@ -240,7 +240,7 @@ trait Msg
     public function messageHtml()
     {
         //ToDo: make for user application.
-        return \alina\Utils\Sys::template(ALINA_PATH_TO_FRAMEWORK . '/mvc/template/_system/html/message.php', $this);
+        return Sys::template(ALINA_PATH_TO_FRAMEWORK . '/mvc/template/_system/html/message.php', $this);
     }
     #endregion Message Object
 }

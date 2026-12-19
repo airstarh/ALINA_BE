@@ -1,8 +1,9 @@
 <?php
 
+use alina\mvc\Model\CurrentUser;
 use alina\Utils\Html;
 
-$cu = alina\mvc\Model\CurrentUser::obj();
+$cu = CurrentUser::obj();
 $ua = $cu->attributes();
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-black">

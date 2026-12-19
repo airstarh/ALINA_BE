@@ -8,8 +8,12 @@ use alina\Message;
 use alina\MessageAdmin;
 use alina\mvc\Model\CurrentUser;
 use alina\Router;
+use alina\Services\AlinaTranslate;
+use alina\Utils\Data;
+use alina\Utils\FS;
 use alina\Utils\Request;
 use alina\Utils\Sys;
+use alina\Watcher;
 
 define('ALINA_DT_FORMAT_DB', 'Y-m-d H:i:s');
 define('ALINA_DT_FORMAT_DB_D', 'Y-m-d');
@@ -48,7 +52,7 @@ function AlinaCfgDefault($path)
 
 function AlinaCfgResolve($rawConfig)
 {
-    if ($rawConfig instanceof \Closure) {
+    if ($rawConfig instanceof Closure) {
         return AlinaCfgResolve($rawConfig());
     }
 
@@ -61,6 +65,7 @@ function AlinaCfgResolve($rawConfig)
     }
 
     $res = [];
+
     foreach ($rawConfig as $key => $value) {
         $res[$key] = AlinaCfgResolve($value);
     }
@@ -282,16 +287,17 @@ function AlinaDefineTagRelCanonicalUrl()
 function AlinaFeHtml(string $app = 'vue'): string
 {
     $html = file_get_contents(ALINA_WEB_PATH . "/apps/{$app}/index.html");
+
     if ($html === false) {
         throw new RuntimeException('Cannot read the Vue application entry file.');
     }
 
-    $title = AlinaCfgResolve(AlinaCfg('frontend/ALINA_FE_TITLE'));
+    $title     = AlinaCfgResolve(AlinaCfg('frontend/ALINA_FE_TITLE'));
     $analytics = ALINA_WEB_PATH . '/kiss/searchengiines/000.php';
 
     return strtr($html, [
-        'PHP_REPLACE_ALINA_FE_TITLE' => htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-        '<!--PHP_REPLACE_ANALYTICS-->'     => is_file($analytics) ? Sys::template($analytics) : '',
+        'PHP_REPLACE_ALINA_FE_TITLE'   => htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        '<!--PHP_REPLACE_ANALYTICS-->' => is_file($analytics) ? Sys::template($analytics) : '',
     ]);
 }
 
@@ -302,7 +308,7 @@ function AlinaFePath($routeName)
     $blocks[] = $frontend['path'];
     $blocks[] = $frontend[$routeName];
 
-    return alina\Utils\FS::buildPathFromBlocks($blocks);
+    return FS::buildPathFromBlocks($blocks);
 }
 
 ##################################################
@@ -310,7 +316,7 @@ function AlinaFePath($routeName)
 function ___($str)
 {
     try {
-        return alina\Services\AlinaTranslate::obj()->t($str);
+        return AlinaTranslate::obj()->t($str);
     }
     catch (Exception $e) {
         return $str;
@@ -369,7 +375,7 @@ function AlinaExit($data = null)
         $answer[] = MessageAdmin::returnAllDbData();
         $answer[] = 'Response';
         #
-        $dataString = alina\Utils\Data::hlpGetBeautifulJsonString($data);
+        $dataString = Data::hlpGetBeautifulJsonString($data);
 
         if (mb_strlen($dataString) >= 500) {
             $dataString = 'Ok';
@@ -378,7 +384,7 @@ function AlinaExit($data = null)
         #
         $answerString = implode(PHP_EOL, $answer);
 
-        alina\Watcher::obj()->answer([
+        Watcher::obj()->answer([
             'answer'     => $answerString,
             'suspicious' => $flagSuspicious,
             'controller' => GlobalRequestStorage::get('BaseModelQueries'),

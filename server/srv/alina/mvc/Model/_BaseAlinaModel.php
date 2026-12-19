@@ -8,10 +8,12 @@ use alina\Message;
 use alina\Utils\Arr;
 use alina\Utils\Data;
 use alina\Utils\Request;
+use alina\Utils\Str;
 use alina\vendorExtend\illuminate\alinaLaravelCapsuleLoader as Loader;
 use ErrorException;
 use Exception;
 use Illuminate\Database\Capsule\Manager as Dal;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as BuilderAlias;
 use stdClass;
 
@@ -152,7 +154,7 @@ class _BaseAlinaModel
      * @param array|object $data
      * @param mixed $uniqueKeys
      * @throws ErrorException
-     * @return false|BuilderAlias|object|\Illuminate\Database\Eloquent\Model
+     * @return false|BuilderAlias|object|Model
      */
     public function getModelByUniqueKeys($data, $uniqueKeys = null)
     {
@@ -1132,7 +1134,7 @@ class _BaseAlinaModel
 
         foreach ($fNames as $f) {
             foreach ($R_GET as $gF => $gV) {
-                if (\alina\Utils\Str::endsWith($gF, $f)) {
+                if (Str::endsWith($gF, $f)) {
                     $res[$gF] = $gF;
                 }
             }
@@ -1164,7 +1166,7 @@ class _BaseAlinaModel
             $apiOperators = $this->apiOperators;
 
             foreach ($apiOperators as $o => $oV) {
-                if (\alina\Utils\Str::startsWith($f, $o)) {
+                if (Str::startsWith($f, $o)) {
                     $fName = implode('', explode($o, $f, 2));
 
                     if ($this->tableHasField($fName)) {

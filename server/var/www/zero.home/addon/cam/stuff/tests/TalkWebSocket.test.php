@@ -8,6 +8,7 @@ use Cam\TalkToken;
 use Cam\TalkWebSocket;
 use GuzzleHttp\Psr7\ServerRequest;
 use Ratchet\ConnectionInterface;
+use Ratchet\WebSocket\MessageComponentInterface;
 use React\EventLoop\Factory;
 
 require_once dirname(__DIR__, 7) . '/srv/alina/vendor/autoload.php';
@@ -129,7 +130,7 @@ test('talk websocket preserves binary frame metadata through the Ratchet adapter
     [$handler, , $path] = talkWebSocketFixture();
 
     try {
-        assertSameValue(true, $handler instanceof Ratchet\WebSocket\MessageComponentInterface);
+        assertSameValue(true, $handler instanceof MessageComponentInterface);
     }
     finally {
         unlink($path);

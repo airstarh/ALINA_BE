@@ -2,9 +2,10 @@
 /**@var $data array */
 
 use alina\mvc\View\html;
+use alina\Utils\Request;
 
 $vd  = $data;
-$GET = alina\Utils\Request::obj()->GET;
+$GET = Request::obj()->GET;
 ?>
 <div class="container-fluid">
     <div class="row">

@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+use Cam\DvripReader;
+use Cam\NetworkServiceEditor;
 
 require_once dirname(__DIR__) . '/php/DvripReader.php';
 require_once dirname(__DIR__) . '/php/DvripException.php';
@@ -9,7 +11,7 @@ require_once dirname(__DIR__) . '/php/NetworkServiceEditor.php';
 
 function imageControlsFixture(): array
 {
-    $reader = new class () implements Cam\DvripReader {
+    $reader = new class () implements DvripReader {
         public array $values = [];
 
         public function getConfig(string $command): mixed
@@ -78,7 +80,7 @@ function imageControlsFixture(): array
         'Style'               => 'type1', 'BroadTrends' => ['AutoGain' => 0, 'Gain' => 50],
     ]];
 
-    return [new Cam\NetworkServiceEditor($reader), $reader];
+    return [new NetworkServiceEditor($reader), $reader];
 }
 
 test('image_controls_save_capability_exposure_and_preserve_orientation', static function (): void {

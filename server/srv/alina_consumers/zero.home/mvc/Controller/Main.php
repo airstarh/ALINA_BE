@@ -3,6 +3,7 @@
 namespace zero\mvc\Controller;
 
 use alina\Message;
+use alina\mvc\View\html;
 use alina\Watcher;
 use zero\CustomZeroFolder\CustomZeroClass;
 
@@ -19,7 +20,7 @@ class Main
         AlinaResponseSuccess(0);
         http_response_code(404);
         Watcher::obj()->mVisitAddBanPoints(1);
-        AlinaEcho((new \alina\mvc\View\html())->page());
+        AlinaEcho((new html())->page());
     }
 
     public function actionTest()
@@ -35,6 +36,6 @@ class Main
             'CustomZeroClass::someMethod()' => CustomZeroClass::someMethod(),
         ];
 
-        AlinaEcho((new \alina\mvc\View\html())->page($vd));
+        AlinaEcho((new html())->page($vd));
     }
 }

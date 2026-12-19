@@ -2,6 +2,7 @@
 
 namespace alina\mvc\Model;
 
+use alina\Utils\Data;
 use Illuminate\Database\Capsule\Manager as Dal;
 
 class tale extends _BaseAlinaModel
@@ -271,7 +272,7 @@ class tale extends _BaseAlinaModel
     public function hookRightBeforeSave(&$dataArray)
     {
         if (array_key_exists('body', $dataArray)) {
-            $dataArray['body_txt'] = \alina\Utils\Data::filterVarStripTags($dataArray['body']);
+            $dataArray['body_txt'] = Data::filterVarStripTags($dataArray['body']);
         }
         #####
         #region Double check parents

@@ -12,10 +12,12 @@
 namespace alina\mvc\Controller;
 
 use alina\AppCookie;
+use alina\AppExceptionValidation;
 use alina\GlobalRequestStorage;
 use alina\Message;
 use alina\MessageAdmin;
 use alina\mvc\Model\modelNamesResolver;
+use alina\mvc\View\html;
 use alina\mvc\View\json as jsonView;
 use alina\Utils\Request;
 use ErrorException;
@@ -31,7 +33,7 @@ class AlinaRestAccept
     /**
      * @throws ErrorException
      * @throws Exception
-     * @throws \alina\AppExceptionValidation
+     * @throws AppExceptionValidation
      * @link /alinaRestAccept?cmd=Model&m=user&mId=1
      * @link /alinaRestAccept
      */
@@ -118,7 +120,7 @@ class AlinaRestAccept
     public function actionForm()
     {
         $data = '';
-        AlinaEcho((new \alina\mvc\View\html())->page($data));
+        AlinaEcho((new html())->page($data));
     }
 
     /**

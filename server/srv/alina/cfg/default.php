@@ -1,5 +1,7 @@
 <?php
 
+use alina\mvc\View\html;
+
 return [
     'appNamespace'  => 'alina',
     'fileUploadDir' => ALINA_WEB_PATH . DIRECTORY_SEPARATOR . 'uploads',
@@ -109,7 +111,7 @@ return [
         'ALINA_FE_NAME'              => 'ALINA_FE_NAME',
         'ALINA_FE_NAME_SHORT'        => 'ALINA_FE_NAME_SHORT',
         'ALINA_FE_NAME_DESCRIPTION'  => 'ALINA_FE_NAME_DESCRIPTION DESCRIPTION',
-        'ALINA_FE_FOOTER'            => static fn () => (new alina\mvc\View\html())->piece('/_system/html/_commonFooter.php'),
+        'ALINA_FE_FOOTER'            => static fn () => (new html())->piece('/_system/html/_commonFooter.php'),
         'ALINA_FE_VIDEO_SOCKET'      => '',
         'ALINA_FE_TURN_URL'          => getenv('ALINA_FE_TURN_URL') ?: '',
         'ALINA_FE_TURN_USERNAME'     => getenv('ALINA_FE_TURN_USERNAME') ?: '',

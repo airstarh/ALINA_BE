@@ -10,6 +10,7 @@ use alina\Utils\Data;
 use alina\Utils\db\mysql\DbManager;
 use alina\Utils\Request;
 use alina\Utils\Sys;
+use alina\Utils\Url;
 
 class AdminDbManager
 {
@@ -322,7 +323,7 @@ class AdminDbManager
         //$mNew->insert($data);
         //$newId = $mNew->id;
         $url  = "//admindbmanager/editrow/$table/new";
-        $page = \alina\Utils\Url::addGetFromObject($url, $data);
+        $page = Url::addGetFromObject($url, $data);
         Sys::redirect($page, 303);
     }
     ###

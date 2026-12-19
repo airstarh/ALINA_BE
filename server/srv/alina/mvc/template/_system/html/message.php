@@ -1,6 +1,10 @@
 <?php
-/** @var alina\Message | alina\MessageAdmin $data */
-/** @var alina\Message | alina\MessageAdmin $class */
+
+use alina\Message;
+use alina\MessageAdmin;
+
+/** @var Message | MessageAdmin $data */
+/** @var Message | MessageAdmin $class */
 
 $class = get_class($data);
 ?>

@@ -2,7 +2,9 @@
 
 namespace alina\mvc\Controller;
 
+use alina\AppException;
 use alina\mvc\Model\_baseAlinaEloquentTransaction as Transaction;
+use alina\mvc\Model\asd;
 
 class egTransaction
 {
@@ -15,8 +17,8 @@ class egTransaction
     {
         try {
             Transaction::begin(__FUNCTION__);
-            $asd   = new \alina\mvc\Model\asd();
-            $asd_j = new \alina\mvc\Model\asd();
+            $asd   = new asd();
+            $asd_j = new asd();
             $asd1  = $asd->insert([
                 'price' => '222',
                 'txt'   => 'DELETEME',
@@ -27,7 +29,7 @@ class egTransaction
             ]);
             //throw new \alina\exceptionValidation('EXCEPTION');
             Transaction::commit(__FUNCTION__);
-            $res = (new \alina\mvc\Model\asd())
+            $res = (new asd())
                     ->q('asd')
                     ->select([
                         'asd.id AS asd_id',
@@ -42,7 +44,7 @@ class egTransaction
 
             AlinaEchoDraft($res);
         }
-        catch (\alina\AppException $e) {
+        catch (AppException $e) {
             error_log($e->getMessage());
             AlinaEchoDraft($e);
         }

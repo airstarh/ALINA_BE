@@ -6,7 +6,10 @@ use alina\GlobalRequestStorage;
 use alina\Message;
 use alina\MessageAdmin;
 use alina\mvc\View\json as jsonView;
+use alina\Utils\Data;
+use alina\Utils\FS;
 use alina\Utils\Request;
+use alina\Utils\Resolver;
 use alina\Utils\Sys;
 use ErrorException;
 use Exception;
@@ -46,7 +49,7 @@ class html
     #region Blocks Generation
     public function defineCurrentControllerDir()
     {
-        $this->currentControllerDir = \alina\Utils\Resolver::shortClassName(Alina()->currentController);
+        $this->currentControllerDir = Resolver::shortClassName(Alina()->currentController);
     }
 
     public function defineCurrentActionFile()
@@ -110,14 +113,14 @@ class html
     public function resolvePathToTemplate($mvcRelativePathLayout)
     {
         try {
-            $templateFile = \alina\Utils\FS::buildPathFromBlocks($this->mvcTemplateRoot, $mvcRelativePathLayout);
+            $templateFile = FS::buildPathFromBlocks($this->mvcTemplateRoot, $mvcRelativePathLayout);
             $templateFile = Alina()->resolvePath($templateFile);
 
             return $templateFile;
         }
         catch (ErrorException $e) {
             try {
-                $templateFile = \alina\Utils\FS::buildPathFromBlocks($this->mvcTemplateRootDefault, $mvcRelativePathLayout);
+                $templateFile = FS::buildPathFromBlocks($this->mvcTemplateRootDefault, $mvcRelativePathLayout);
                 $templateFile = Alina()->resolvePath($templateFile);
 
                 return $templateFile;
@@ -130,7 +133,7 @@ class html
 
     public function definePathToCurrentControllerActionLayoutFile()
     {
-        $p = \alina\Utils\FS::buildPathFromBlocks(
+        $p = FS::buildPathFromBlocks(
             $this->currentControllerDir,
             $this->currentActionFileName . ".{$this->ext}"
         );
@@ -182,7 +185,7 @@ class html
     {
         $urls = AlinaCfg('html/css');
 
-        if (! empty($urls && \alina\Utils\Data::isIterable($urls))) {
+        if (! empty($urls && Data::isIterable($urls))) {
             $result = '';
 
             foreach ($urls as $i => $url) {
@@ -200,7 +203,7 @@ class html
     {
         $urls = AlinaCfg('html/js');
 
-        if (! empty($urls && \alina\Utils\Data::isIterable($urls))) {
+        if (! empty($urls && Data::isIterable($urls))) {
             $result = '';
 
             foreach ($urls as $i => $url) {

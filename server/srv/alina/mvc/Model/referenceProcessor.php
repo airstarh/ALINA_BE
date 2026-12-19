@@ -2,11 +2,13 @@
 
 namespace alina\mvc\Model;
 
+use Illuminate\Database\Query\Builder;
+
 class referenceProcessor
 {
-    /** @var \Illuminate\Database\Query\Builder $q */
+    /** @var Builder $q */
     public $q;
-    /** @var \Illuminate\Database\Query\Builder[] $qArray */
+    /** @var Builder[] $qArray */
     public $qArray = [];
     /** @var _BaseAlinaModel */
     public $model;

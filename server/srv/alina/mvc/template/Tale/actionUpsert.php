@@ -1,4 +1,7 @@
 <?php
+
+use alina\Utils\DateTime;
+
 /** @var stdClass $data  */
 ?>
 <div class="container p-0 mt-5 mb-5 divine-shadow">
@@ -16,7 +19,7 @@
                         <a
                             href="<?= AlinaFePath('taleUpsert') ?>/<?= $data->id ?>"
                             class="btn-sm text-left mb-1 corporate-bg-gradient no-decoration"
-                        ><?= alina\Utils\DateTime::toHumanDateTime($data->publish_at) ?></a>
+                        ><?= DateTime::toHumanDateTime($data->publish_at) ?></a>
                     </div>
                 <?php } ?>
             </div>

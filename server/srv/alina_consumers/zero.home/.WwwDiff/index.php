@@ -1,5 +1,7 @@
 <?php
 
+use alina\App;
+
 // ZERO
 define('ALINA_MICROTIME', $_SERVER['REQUEST_TIME_FLOAT'] ?: microtime(true));
 define('ALINA_TIME', $_SERVER['REQUEST_TIME'] ?: time());
@@ -22,4 +24,4 @@ ini_set('display_startup_errors', 1);
 require_once './index-env.php';
 require_once ALINA_PATH_TO_FRAMEWORK . DIRECTORY_SEPARATOR . 'App.php';
 $config = require(ALINA_PATH_TO_APP_CONFIG);
-alina\App::set($config)->defineRoute()->mvcGo();
+App::set($config)->defineRoute()->mvcGo();

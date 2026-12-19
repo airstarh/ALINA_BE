@@ -6,6 +6,7 @@ use alina\Message;
 use alina\mvc\Model\CurrentUser;
 use alina\mvc\Model\file;
 use alina\mvc\Model\file_job;
+use alina\mvc\Model\notification;
 use alina\mvc\Model\tale;
 use alina\mvc\Model\user;
 use alina\mvc\View\html as htmlAlias;
@@ -360,7 +361,7 @@ class FileUpload
 
                     $txt = implode(PHP_EOL, $arrTxt);
 
-                    (new \alina\mvc\Model\notification())->insert((object)[
+                    (new notification())->insert((object)[
                     'to_id'        => CurrentUser::obj()->id(),
                     'from_id'      => CurrentUser::obj()->id(),
                     'txt'          => $txt,

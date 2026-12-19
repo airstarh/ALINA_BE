@@ -2,7 +2,6 @@
 
 namespace alina\Services;
 
-use alina\GlobalRequestStorage;
 use alina\mvc\Model\CurrentUser;
 use alina\mvc\Model\voc;
 use alina\traits\Singleton;

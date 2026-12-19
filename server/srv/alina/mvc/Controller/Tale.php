@@ -2,10 +2,12 @@
 
 namespace alina\mvc\Controller;
 
+use alina\AppExceptionValidation;
 use alina\GlobalRequestStorage;
 use alina\Message;
 use alina\mvc\Model\_baseAlinaEloquentTransaction as Transaction;
 use alina\mvc\Model\CurrentUser;
+use alina\mvc\Model\like;
 use alina\mvc\Model\notification;
 use alina\mvc\Model\router_alias;
 use alina\mvc\Model\tale as taleAlias;
@@ -23,7 +25,7 @@ class Tale
      * @route /tale/upsert
      * @route /Generic/index/test/path/parameters
      * @param int $id
-     * @throws \alina\AppExceptionValidation
+     * @throws AppExceptionValidation
      */
     public function actionUpsert($id = null)
     {
@@ -247,7 +249,7 @@ class Tale
                 ->distinct()
                 ->pluck('id')
             ;
-            $vd->likes = (new \alina\mvc\Model\like())
+            $vd->likes = (new like())
                 ->q(-1)
                 ->where('ref_table', '=', 'tale')
                 ->whereIn('ref_id', $all)

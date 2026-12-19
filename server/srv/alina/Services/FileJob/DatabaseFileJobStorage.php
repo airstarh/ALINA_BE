@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace alina\Services\FileJob;
 
 use Illuminate\Database\Capsule\Manager as Dal;
-use stdClass;
 
 final class DatabaseFileJobStorage implements FileJobStorage
 {

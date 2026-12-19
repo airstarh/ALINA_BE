@@ -12,7 +12,10 @@ return (new PhpCsFixer\Config())
         'full_opening_tag'                  => false,
         'array_syntax'                      => ['syntax' => 'short'],
         'ordered_imports'                   => ['sort_algorithm' => 'alpha'],
-        'fully_qualified_strict_types'      => true,
+        'fully_qualified_strict_types'      => [
+            'import_symbols' => true,
+        ],
+        'no_unused_imports'                 => true,
         'not_operator_with_successor_space' => true,
         'trailing_comma_in_multiline'       => ['elements' => ['arrays']],
         'phpdoc_scalar'                     => true,
