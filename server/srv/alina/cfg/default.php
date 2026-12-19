@@ -2,7 +2,6 @@
 
 return [
     'appNamespace'  => 'alina',
-    'title'         => 'Alina: another PHP framework. Powered by BorgTechService.',
     'fileUploadDir' => ALINA_WEB_PATH . DIRECTORY_SEPARATOR . 'uploads',
     'logVisitsToDb' => true,
     'db'            => require_once(__DIR__ . DIRECTORY_SEPARATOR . 'db.php'),
@@ -28,9 +27,9 @@ return [
     // Routes, Aliases.
     'forceSysPathToAlias' => true,
     'vocAliasUrl'         => [
-        'sitemap.xml'                 => 'sitemap',
-        'manifest.json'               => 'Manifest',
-        'Рест_Запрос'                 => 'alinaRestAccept/index',
+        'sitemap.xml'   => 'sitemap',
+        'manifest.json' => 'Manifest',
+        'Рест_Запрос'   => 'alinaRestAccept/index',
     ],
     'debug' => [
         'toPage' => true,

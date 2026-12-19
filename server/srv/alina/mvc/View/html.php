@@ -150,7 +150,7 @@ class html
             return strip_tags($res);
         }
 
-        return AlinaCfg('title');
+        return AlinaCfg('frontend/ALINA_FE_TITLE');
     }
 
     public function pageDescription()
@@ -161,7 +161,7 @@ class html
             return $res;
         }
 
-        return AlinaCfg('description');
+        return AlinaCfg('frontend/ALINA_FE_NAME_DESCRIPTION');
     }
 
     public function tagRelAlternateUrl()

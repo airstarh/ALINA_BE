@@ -2,8 +2,6 @@
 
 return [
     'appNamespace'  => 'vov',
-    'title'         => 'Осетровский плацдарм',
-    'description'   => 'Мемориальный комплекс "Осетровский плацдарм"  Острогожского историко-художественного музея им. И.Н. Крамского',
     'logVisitsToDb' => true,
     'db'            => require_once(__DIR__ . DIRECTORY_SEPARATOR . 'db.php'),
     'mvc'           => [

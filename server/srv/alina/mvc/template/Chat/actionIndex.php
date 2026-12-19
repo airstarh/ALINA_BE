@@ -8,7 +8,7 @@
 <div class="wrapper">
     <header class="chat-header">
         <div><a href="/" class="home">🏚</a></div>
-        <h1><?= AlinaCfg('title') ?></h1>
+        <h1><?= AlinaCfg('frontend/ALINA_FE_TITLE') ?></h1>
         <span id="connection-status" role="status"></span>
         <div><a href="" class="reload">⟳</a></div>
     </header>
