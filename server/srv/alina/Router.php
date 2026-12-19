@@ -4,6 +4,7 @@ namespace alina;
 
 use alina\traits\Singleton;
 use alina\Utils\Request as Request;
+use alina\Utils\Sys;
 
 class Router
 {
@@ -63,7 +64,7 @@ class Router
             if (! empty($_pathParts[0]) && ! is_numeric($_pathParts[0])) {
                 $this->controller = array_shift($_pathParts);
 
-                if (! \in_array(mb_strtolower($this->controller), Utils\Sys::getWhiteListController())) {
+                if (! \in_array(mb_strtolower($this->controller), Sys::getWhiteListController())) {
                     Watcher::obj()->mVisitAddBanPoints(1);
                     Alina()->mvcPageNotFound();
                 }
@@ -88,7 +89,7 @@ class Router
         /*
          * This will redirect user to Page's Alias
          */
-        if (AlinaCfg('forceSysPathToAlias') && ! Utils\Sys::isAjax()) {
+        if (AlinaCfg('forceSysPathToAlias') && ! Sys::isAjax()) {
             if ($this->pathAlias == $this->pathSys) {
                 $this->forcedAlias = Utils\Url::routeAccordance($this->pathSys, $this->vocAliasUrl, false);
 
@@ -98,7 +99,7 @@ class Router
                         'query' => $this->strGetQuery,
                     ];
                     $uri = Utils\Url::un_parse_url($uri);
-                    Utils\Sys::redirect($uri, 307);
+                    Sys::redirect($uri, 307);
                 }
             }
         }
