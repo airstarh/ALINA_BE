@@ -5,7 +5,7 @@ namespace alina\Utils;
 use alina\GlobalRequestStorage;
 use alina\Message;
 use alina\MessageAdmin;
-use alina\mvc\Model\CurrentUser;
+use alina\mvc\View\json;
 use alina\Utils\Data as Data;
 
 use function GuzzleHttp\json_encode;
@@ -342,6 +342,16 @@ class Sys
 
     public static function redirect($page, $code = 307, $isToOrigin = false)
     {
+        if (static::isAjax()) {
+            GlobalRequestStorage::set('client_redirect', [
+                'url'     => Html::ref($page),
+                'replace' => false,
+                'status'  => $code,
+            ]);
+            http_response_code(200);
+            AlinaEcho((new json())->standardRestApiResponse());
+        }
+
         if (
             Str::startsWith($page, 'http://')
             || Str::startsWith($page, 'https://')

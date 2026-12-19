@@ -49,7 +49,8 @@ class Tale
             $vd->is_submitted = 0;
             $vd->owner_id     = CurrentUser::obj()->id();
             $mTale->upsertByUniqueFields($vd, [['is_submitted', 'owner_id']]);
-            Sys::redirect("/tale/upsert/{$mTale->id}", 307);
+            $path = Sys::isAjax() ? AlinaFePath('taleUpsert') : '/tale/upsert';
+            Sys::redirect("{$path}/{$mTale->id}", 307);
         }
 
         $dbResult = $mTale->getById($vd->id);
