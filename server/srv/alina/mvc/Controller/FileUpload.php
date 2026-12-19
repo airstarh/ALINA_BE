@@ -245,7 +245,8 @@ class FileUpload
                 }
             }
             elseif ($sourceType === 'user') {
-                $sourcePath = "/auth/profile/{$file->entity_id}";
+                $tmpUrlAuthProfile = AlinaFePath('profile');
+                $sourcePath        = "{$tmpUrlAuthProfile}/{$file->entity_id}";
             }
 
             return (object)[

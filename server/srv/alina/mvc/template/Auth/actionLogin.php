@@ -11,6 +11,6 @@ use alina\mvc\View\html as htmlAlias;
     <input type="hidden" name="form_id" value="<?= $data->form_id ?>">
     <?= htmlAlias::elFormStandardButtons() ?>
     <div>
-        <a href="/auth/ResetPasswordRequest">Reset password</a>
+        <a href="<?= AlinaFePath('resetPasswordRequest') ?>">Reset password</a>
     </div>
 </form>
