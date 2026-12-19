@@ -29,7 +29,7 @@ return [
     'forceSysPathToAlias' => true,
     'vocAliasUrl'         => [
         'sitemap.xml'                 => 'sitemap',
-        'действие/:p2/контроллер/:p1' => 'cont/act/:p1/:p2', // /действие/ВТОРОЙ_ПАРАМЕТР/контроллер/ПЕРВЫЙ_ПАРАМЕТР
+        'manifest.json'               => 'Manifest',
         'Рест_Запрос'                 => 'alinaRestAccept/index',
     ],
     'debug' => [
