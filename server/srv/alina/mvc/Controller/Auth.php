@@ -122,7 +122,7 @@ class Auth
                 if ($CU->Register($vd)) {
                     Message::setSuccess('Success');
                     $CU->messages();
-                    Sys::redirect('/auth/login', 303);
+                    Sys::redirect(AlinaFePath('login'), 303);
                 }
             }
         }
@@ -168,7 +168,7 @@ class Auth
 
             ##################################################
             if (AlinaAccessIfAdminOrModeratorOrOwner($post->id)) {
-                Request::obj()->R->route_plan_b = '/auth/profile';
+                Request::obj()->R->route_plan_b = AlinaFePath('profile');
                 $u->updateById($post);
                 Message::setSuccess('Profile updated!');
             }
@@ -341,7 +341,8 @@ class Auth
                     // else {
                     //     Message::setWarning('Code was sent earlier', []);
                     // }
-                    Sys::redirect("/auth/ResetPasswordWithCode?mail={$vd->mail}", 303);
+                    $tmpUrlResetPassordWithCode = AlinaFePath('resetPasswordWithCode');
+                    Sys::redirect("{$tmpUrlResetPassordWithCode}?mail={$vd->mail}", 303);
                 }
             }
         }
@@ -363,7 +364,7 @@ class Auth
         $rd = Request::obj()->R;
         $vd = (object)[
             'form_id'          => __FUNCTION__,
-            'route_plan_b'     => "/auth/ResetPasswordWithCode",
+            'route_plan_b'     => AlinaFePath('resetPasswordWithCode'),
             'reset_code'       => '',
             'mail'             => '',
             'password'         => '',
@@ -390,7 +391,7 @@ class Auth
                                 'reset_required' => 0,
                             ]);
                             Message::setInfo('Password is changed');
-                            Sys::redirect('/auth/login', 307);
+                            Sys::redirect(AlinaFePath('login'), 307);
                         }
                         else {
                             Message::setDanger('Passwords do not match');
@@ -419,14 +420,14 @@ class Auth
         ##################################################
         if (! AlinaAccessIfLoggedIn()) {
             Message::setDanger('Login first');
-            Sys::redirect('/auth/login', 303);
+            Sys::redirect(AlinaFePath('login'), 303);
         }
         #####
         $vd = (object)[
             'password'         => '',
             'confirm_password' => '',
             'form_id'          => __FUNCTION__,
-            'route_plan_b'     => '/auth/ChangePassword',
+            'route_plan_b'     => AlinaFePath('changePassword'),
         ];
 
         if (Request::obj()->isPost($post)) {
@@ -446,7 +447,7 @@ class Auth
 
             if ($m->state_AFFECTED_ROWS === 1) {
                 Message::setSuccess('Password is changed');
-                Sys::redirect('/auth/profile', 303);
+                Sys::redirect(AlinaFePath('profile'), 303);
             }
             elseif ($m->state_AFFECTED_ROWS > 1) {
                 Message::setDanger('Something bad happened');

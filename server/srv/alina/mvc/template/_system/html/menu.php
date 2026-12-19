@@ -24,7 +24,7 @@ $ua = $cu->attributes();
                     <?php if ($cu->isLoggedIn()): ?><a class="dropdown-item" href="<?= Html::aRef(AlinaFePath('changePassword')) ?>"><?= ___("Change Password") ?></a><?php endif; ?>
                     <?php if (! $cu->isLoggedIn()): ?><a class="dropdown-item" href="<?= Html::aRef(AlinaFePath('resetPasswordRequest')) ?>"><?= ___("Reset Password Request") ?></a><?php endif; ?>
                     <div class="dropdown-divider"></div>
-                    <?php if ($cu->isLoggedIn()): ?><a class="dropdown-item" href="<?= Html::aRef('/auth/logOut/') ?>"><?= ___("Exit") ?></a><?php endif; ?>
+                    <?php if ($cu->isLoggedIn()): ?><a class="dropdown-item" href="<?= Html::aRef(AlinaFePath('logout')) ?>"><?= ___("Exit") ?></a><?php endif; ?>
                 </div>
             </li>
         </ul>
