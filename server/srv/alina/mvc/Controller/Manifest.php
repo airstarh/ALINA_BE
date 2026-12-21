@@ -30,10 +30,12 @@ class Manifest
             'short_name' => AlinaCfg('frontend/ALINA_FE_NAME_DESCRIPTION'),
             'display'    => "standalone",
             'icons'      => [
-                'src'     => "/favicon.svg",
-                'sizes'   => "any",
-                'type'    => "image/svg-xml",
-                'purpose' => "any",
+                [
+                    'src'     => "/favicon.svg",
+                    'sizes'   => "any",
+                    'type'    => "image/svg+xml",
+                    'purpose' => "any",
+                ],
             ],
             'scope'            => "/",
             'start_url'        => "/",
