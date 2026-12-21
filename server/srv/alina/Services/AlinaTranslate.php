@@ -38,11 +38,15 @@ class AlinaTranslate
 
         $language = $language ?? $this->LANGUAGE;
 
-        if (! empty($this->dict[$str]->{$language})) {
-            return $this->dict[$str]->{$language};
-        }
-
         if (isset($this->dict[$str])) {
+            $row = $this->dict[$str];
+            foreach ([$this->vocLocales[$language] ?? $language, 'en_US'] as $column) {
+                $value = $row->{$column} ?? null;
+                if (is_string($value) && trim($value) !== '') {
+                    return $value;
+                }
+            }
+
             return $str;
         }
 
