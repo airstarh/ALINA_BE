@@ -84,14 +84,44 @@ final class Watcher
         if (! Request::obj()->isPostPutDelete()) {
             return;
         }
-        $maxPer10secs = AlinaCfg('watcher/maxPer10secs');
-        $per10secs    = $this->countRequestsPerSeconds(10, $maxPer10secs);
 
-        if ($per10secs > $maxPer10secs) {
-            $msg = 'DDoS last 10 seconds.';
-            $this->banVisit($msg);
-            AlinaReject(null, 403, $msg);
+        $deltaT   = 10;
+        $max      = AlinaCfg('watcher/maxPer10secs');
+        $requests = $this->countRequestsPerSeconds($deltaT, $max);
+
+        if ($requests > $max) {
+            $msgText   = 'DDoS. Requests: %s. Last 10 seconds.';
+            $msgParams = ["{$requests}"];
+            $this->banVisit($msgText);
+            AlinaReject(null, 403, $msgText, $msgParams);
         }
+
+
+        $deltaT   = 60;
+        $max      = AlinaCfg('watcher/maxPer1min');
+        $requests = $this->countRequestsPerSeconds($deltaT, $max);
+
+        if ($requests > $max) {
+            $msgText   = 'DDoS. Requests: %s. Last 1 minute.';
+            $msgParams = ["{$requests}"];
+            $this->banVisit($msgText);
+            AlinaReject(null, 403, $msgText, $msgParams);
+        }
+
+
+        $deltaT   = 60 * 10;
+        $max      = AlinaCfg('watcher/maxPer10mins');
+        $requests = $this->countRequestsPerSeconds($deltaT, $max);
+
+        if ($requests > $max) {
+            $msgText   = 'DDoS. Requests: %s. Last 10 minutes.';
+            $msgParams = ["{$requests}"];
+            $this->banVisit($msgText);
+            AlinaReject(null, 403, $msgText, $msgParams);
+        }
+
+
+        return;
     }
 
     private function firewallByBannedIp()
@@ -215,23 +245,25 @@ final class Watcher
     public function firewallByBanPoint()
     {
         $deltaT    = 60;
-        $maxPoints = 10;
+        $maxPoints = AlinaCfg('watcher/maxBanPointsPer1minute');
         $points    = $this->getBanPointsLastSeconds($deltaT);
 
         if ($points >= $maxPoints) {
             $this->mVisitAddBanPoints($points > 100 ? 100 : $points);
-            $msg = "DDoS 1 minute.";
-            AlinaReject(null, 403, $msg);
+            $msgText   = 'Ban points: %s. Period: 1 minute.';
+            $msgParams = ["{$points}"];
+            AlinaReject(null, 403, $msgText, $msgParams);
         }
 
         $deltaT    = 60 * 60;
-        $maxPoints = 250;
+        $maxPoints = AlinaCfg('watcher/maxBanPointsPer1hour');
         $points    = $this->getBanPointsLastSeconds($deltaT);
 
         if ($points >= $maxPoints) {
             $this->mVisitAddBanPoints($points > 100 ? 100 : $points);
-            $msg = "DDoS 1 hour.";
-            AlinaReject(null, 403, $msg);
+            $msgText   = 'Ban points: %s. Period: 1 hour.';
+            $msgParams = ["{$points}"];
+            AlinaReject(null, 403, $msgText, $msgParams);
         }
     }
 
