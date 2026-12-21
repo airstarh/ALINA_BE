@@ -15,7 +15,6 @@ class AlinaTranslate
 
     private string $LANGUAGE = 'ru_RU';
     private $dict;
-    private voc $voc;
     private array $vocLocales = [
         'en' => 'en_US',
         'ru' => 'ru_RU',
@@ -24,8 +23,7 @@ class AlinaTranslate
     private function __construct()
     {
         $this->LANGUAGE = $this->discoverLanguage();
-        $this->voc      = new voc();
-        $this->dict     = $this->voc->q()->get()->keyBy('from');
+        $this->dict     = (new voc())->q()->get()->keyBy('from');
     }
 
     public function t(?string $str, ?string $language = null)
@@ -44,10 +42,15 @@ class AlinaTranslate
             return $this->dict[$str]->{$language};
         }
 
+        if (isset($this->dict[$str])) {
+            return $str;
+        }
+
         try {
-            $this->voc->upsertByUniqueFields([
+            (new voc())->upsertByUniqueFields([
                 'from' => $str,
             ], [['from']]);
+            $this->dict[$str] = (object) ['from' => $str];
         }
         catch (Throwable $s) {
             return $str;
@@ -75,6 +78,23 @@ class AlinaTranslate
         }
 
         return $tmp;
+    }
+
+    public function getFrontendDict(): object
+    {
+        $messages = [];
+        foreach ($this->vocLocales as $locale => $column) {
+            $phrases = [];
+            foreach ($this->dict as $row) {
+                $value = $row->{$column} ?? null;
+                if (is_string($value) && trim($value) !== '') {
+                    $phrases[$row->from] = $value;
+                }
+            }
+            $messages[$locale] = (object) $phrases;
+        }
+
+        return (object) $messages;
     }
 
     public function getDict()
