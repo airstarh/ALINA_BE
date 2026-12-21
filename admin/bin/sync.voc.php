@@ -51,7 +51,7 @@ function indexVoc(array $rows): array
     return $index;
 }
 
-// Both directions prefer local text. Only the destination determines the row ID.
+// Pull fills local gaps. Push mirrors local translations while keeping destination IDs.
 function vocChanges(array $source, array $destination, bool $pull): array
 {
     $changes = [];
@@ -65,10 +65,10 @@ function vocChanges(array $source, array $destination, bool $pull): array
         $patch = [];
         foreach (['en_US', 'ru_RU'] as $field) {
             $value = $row->$field;
-            if ($value === $target->$field || trim((string) $value) === '') {
+            if ($value === $target->$field || ($value === '' && $target->$field === null)) {
                 continue;
             }
-            if (! $pull || trim((string) $target->$field) === '') {
+            if (! $pull || (trim((string) $value) !== '' && trim((string) $target->$field) === '')) {
                 $patch[$field] = $value;
             }
         }
@@ -86,17 +86,30 @@ if ($direction === 'read') {
     fwrite(STDOUT, json_encode(vocRows(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
     exit;
 }
-if (! in_array($direction, ['from_remote', 'to_remote'], true) || ! in_array($argv[3], ['preview', 'apply'], true)) {
+if (! in_array($direction, ['pull', 'push'], true) || ! in_array($argv[3], ['preview', 'apply'], true)) {
     throw new InvalidArgumentException('Invalid voc sync operation');
 }
 
 $source = indexVoc(json_decode(stream_get_contents(STDIN), false, 512, JSON_THROW_ON_ERROR));
-$apply  = $argv[3] === 'apply';
+if ($direction === 'push' && ! $source) {
+    throw new RuntimeException('Refusing to erase remote voc from an empty local dictionary');
+}
+$apply = $argv[3] === 'apply';
 new voc(); // Initialize the configured connection before starting the transaction.
 $result = DB::connection()->transaction(static function () use ($source, $direction, $apply) {
     $destination = indexVoc(vocRows($apply));
-    $changes     = vocChanges($source, $destination, $direction === 'from_remote');
-    $inserts     = 0;
+    $changes     = vocChanges($source, $destination, $direction === 'pull');
+    $deletions   = $direction === 'push' ? array_diff_key($destination, $source) : [];
+    foreach ($deletions as $row) {
+        if (! $apply) {
+            fwrite(STDOUT, 'DELETE ' . json_encode($row->from, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) . PHP_EOL);
+        }
+        elseif ((new voc())->deleteById($row->id) !== 1) {
+            throw new RuntimeException('Unexpected voc deletion, rolling back');
+        }
+    }
+
+    $inserts = 0;
     foreach ($changes as [$target, $data]) {
         if (! $apply) {
             $key = $target->from ?? $data['from'];
@@ -116,8 +129,11 @@ $result = DB::connection()->transaction(static function () use ($source, $direct
         }
     }
 
-    if ($apply && $changes) {
+    if ($apply && ($changes || $deletions)) {
         $saved = indexVoc(vocRows());
+        if ($direction === 'push' && (array_diff_key($saved, $source) || vocChanges($source, $saved, false))) {
+            throw new RuntimeException('Remote voc does not match local dictionary, rolling back');
+        }
         foreach ($changes as [$target, $data]) {
             $key = $target->from ?? $data['from'];
             $row = $saved[$key] ?? null;
@@ -132,8 +148,8 @@ $result = DB::connection()->transaction(static function () use ($source, $direct
         }
     }
 
-    return sprintf("Source %d, destination %d, insert %d, update %d, unchanged %d\n",
-        count($source), count($destination), $inserts, count($changes) - $inserts,
-        count($destination) + $inserts - count($changes));
+    return sprintf("Source %d, destination %d, insert %d, update %d, delete %d, unchanged %d\n",
+        count($source), count($destination), $inserts, count($changes) - $inserts, count($deletions),
+        count($destination) + $inserts - count($changes) - count($deletions));
 });
 fwrite(STDOUT, $result);

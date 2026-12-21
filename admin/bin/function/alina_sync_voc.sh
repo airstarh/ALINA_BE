@@ -8,7 +8,7 @@ alina_sync_voc() {
         shift
     fi
     if (( $# )) || [[ -z "${ALINA_REMOTE_URL:-}" || "${ALINA_PROFILE}" == local ]]; then
-        printf 'Usage: ./alina <remote-profile> do/sql/sync.voc.%s.sh [--dry-run]\n' "$direction" >&2
+        printf 'Usage: ./alina <remote-profile> do/sql/voc.%s.sh [--dry-run]\n' "$direction" >&2
         return 2
     fi
 
@@ -27,7 +27,7 @@ alina_sync_voc() {
         fi
         printf '%s: local.zero.voc %s %s.%s.voc\n' "$mode" "$direction" "$ALINA_PROFILE" "$db"
         # Finish reading successfully before allowing any destination writes.
-        if [[ "$direction" == from_remote ]]; then
+        if [[ "$direction" == pull ]]; then
             snapshot=$("${remote[@]}" "$remote_php $db read" </dev/null) || return
             printf '%s' "$snapshot" | "${php[@]}" zero "$direction" "$mode" || return
         else
