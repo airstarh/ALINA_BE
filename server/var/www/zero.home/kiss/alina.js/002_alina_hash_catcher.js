@@ -1,4 +1,4 @@
-$(document).ready(function () {
+document.addEventListener('DOMContentLoaded', function () {
 
     ALINA.hash = ALINA.hash || {
         clean: function (event) {
@@ -54,7 +54,7 @@ $(document).ready(function () {
 
     // After all DOM handlers only!
     // Read the hash, bind Hash Change Events
-    $(window).on('hashchange', function (event) {
+    window.addEventListener('hashchange', function (event) {
         ALINA.hash.handle(event);
     });
     ALINA.hash.handle();

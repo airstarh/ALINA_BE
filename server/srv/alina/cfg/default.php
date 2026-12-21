@@ -64,9 +64,6 @@ return [
     'mailer' => require_once(__DIR__ . DIRECTORY_SEPARATOR . 'mailer.php'),
     'html'   => [
         'css' => [
-            // Jquery; Jquery UI
-            '/kiss/their.bootstrap/jquery-ui.css',
-
             //Bootstrap Framework.
             '/kiss/their.bootstrap/bootstrap.min.css',
             '/kiss/their.bootstrap-icons/bootstrap-icons.css',
@@ -81,10 +78,6 @@ return [
 
         ],
         'js' => [
-            // Jquery; Jquery UI
-            '/kiss/their.bootstrap/jquery.js',
-            '/kiss/their.bootstrap/jquery-ui.js',
-
             //Bootstrap JS
             '/kiss/their.bootstrap/bootstrap.bundle.min.js',
 
