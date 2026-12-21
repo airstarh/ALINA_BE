@@ -21,7 +21,7 @@ class AlinaTranslate
         'ru' => 'ru_RU',
     ];
 
-    public function __construct()
+    private function __construct()
     {
         $this->LANGUAGE = $this->discoverLanguage();
         $this->voc      = new voc();
@@ -62,7 +62,7 @@ class AlinaTranslate
         $tmp     = Data::getFirstNonEmpty(
             [
             CurrentUser::obj()->language(),
-            Request::obj()->R->LANGUAGE ?? null, // GIT POST COOKIE
+            Request::obj()->R->LANGUAGE ?? null, // GET POST COOKIE
             Request::obj()->tryHeader('LANGUAGE'),
             //ToDo: Translations from browser locale are not robust.
             // substr(Request::obj()->SERVER->HTTP_ACCEPT_LANGUAGE ?? '', 0, 2),
@@ -75,5 +75,10 @@ class AlinaTranslate
         }
 
         return $tmp;
+    }
+
+    public function getDict()
+    {
+        return $this->dict;
     }
 }

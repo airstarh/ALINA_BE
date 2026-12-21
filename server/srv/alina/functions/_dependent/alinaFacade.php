@@ -208,10 +208,10 @@ function AlinaRejectIfNotAjax()
 }
 
 
-function AlinaRedirectIfNotAjax($to = '/#/', $code = 303, $isToOrigin = false)
+function AlinaRedirectIfNotAjax($to = '/#/', $code = 303)
 {
     if (! Request::obj()->AJAX) {
-        Sys::redirect($to, $code, $isToOrigin);
+        Sys::redirect($to, $code);
     }
 }
 
