@@ -43,24 +43,18 @@ class AlinaConfigurator
 
     public function actionPhrase()
     {
-        if (! Request::obj()->isPost($post)) {
-            http_response_code(405);
-            AlinaEcho('');
-            return;
+        try {
+            $phrase = Request::obj()->isPost($post) ? ($post->from ?? null) : null;
+            if (is_string($phrase) && trim($phrase) !== '' && mb_strlen($phrase) <= 444) {
+                AlinaTranslate::obj()->t($phrase);
+            }
+        }
+        catch (\Throwable $e) {
+            // Phrase registration is best-effort.
         }
 
-        $phrase = $post->from ?? null;
-        if (! is_string($phrase) || trim($phrase) === '' || mb_strlen($phrase) > 444) {
-            http_response_code(400);
-            AlinaEcho('');
-            return;
-        }
-
-        $translator = AlinaTranslate::obj();
-        $translator->t($phrase);
-        if (! isset($translator->getDict()[$phrase])) {
-            http_response_code(500);
-        }
-        AlinaEcho('');
+        http_response_code(200);
+        header('Content-Type: application/json; charset=utf-8');
+        AlinaEcho('{}');
     }
 }
