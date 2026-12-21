@@ -165,24 +165,25 @@ table.alina-table-stick-header thead th
     margin-bottom: 1px;
 }
 
-.form-control, .form-control:focus
+.form-control, .form-control:focus,
+.form-select, .form-select:focus
 {
     background-color: #333;
     color: #fff;
     color-scheme: dark;
 }
 
-.form-control:disabled
+.form-control:disabled, .form-select:disabled
 {
     background-color: #666;
 }
 
-.form-control:required
+.form-control:required, .form-select:required
 {
     border: orange solid 2px;
 }
 
-select.form-control option
+select.form-control option, select.form-select option
 {
     font-size: 1.5rem;
 }

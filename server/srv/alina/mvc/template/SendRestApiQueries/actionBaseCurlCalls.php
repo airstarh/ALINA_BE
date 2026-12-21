@@ -17,17 +17,17 @@ use alina\Utils\HttpRequest;
             <input type="hidden" name="form_id" value="<?= $data->form_id ?>">
             <?= (new htmlAlias())->piece('_system/html/_form/standardFormButtons.php') ?>
 
-            <div class="form-group mt-3">
+            <div class="mb-3 mt-3">
                 <span class="btn btn-primary">
-                    URI <span class="badge badge-light">reqUrl</span>
+                    URI <span class="badge text-bg-light">reqUrl</span>
                 </span>
                 <input type="text" name="reqUrl" value="<?= $data->reqUrl ?>" class="form-control">
             </div>
             <div class="row">
                 <div class="col">
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label for="reqMethod">reqMethod</label>
-                        <select class="form-control" id="reqMethod" name="reqMethod">
+                        <select class="form-select" id="reqMethod" name="reqMethod">
                             <option value="">-</option>
                             <?php foreach ($data->methods as $item => $mutator) { ?>
                                 <option
@@ -42,9 +42,9 @@ use alina\Utils\HttpRequest;
 
             <div class="row">
                 <div class="col-sm">
-                    <div class="form-group mt-3">
+                    <div class="mb-3 mt-3">
                         <span class="btn btn-primary">
-                            GET <span class="badge badge-light">reqGet</span>
+                            GET <span class="badge text-bg-light">reqGet</span>
                         </span>
                         <textarea
                             name="reqGet" class="form-control"
@@ -53,31 +53,31 @@ use alina\Utils\HttpRequest;
                     </div>
                 </div>
                 <div class="col-sm">
-                    <div class="form-group mt-3">
+                    <div class="mb-3 mt-3">
                         <span class="btn btn-primary">
-                            POST <span class="badge badge-light">reqFields</span>
+                            POST <span class="badge text-bg-light">reqFields</span>
                         </span>
                         <textarea
                             name="reqFields" class="form-control" id="reqFields"
                             rows="11"
                         ><?= Data::hlpGetBeautifulJsonString($data->reqFields) ?></textarea>
 
-                        <div class="custom-control custom-checkbox">
+                        <div class="form-check">
                             <input
                                 name="flagFieldsRaw" <?= $data->flagFieldsRaw ? 'checked' : '' ?>
-                                class="custom-control-input"
+                                class="form-check-input"
                                 type="checkbox" value="1" id="flagFieldsRaw"
                             >
-                            <label class="btn btn-primary custom-control-label" for="flagFieldsRaw">
+                            <label class="btn btn-primary form-check-label" for="flagFieldsRaw">
                                 flagFieldsRaw
                             </label>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="form-group mt-3">
+            <div class="mb-3 mt-3">
                 <span class="btn btn-primary">
-                    Headers <span class="badge badge-light">reqHeaders</span>
+                    Headers <span class="badge text-bg-light">reqHeaders</span>
                 </span>
                 <textarea
                     name="reqHeaders" class="form-control"
@@ -85,9 +85,9 @@ use alina\Utils\HttpRequest;
                 ><?= Data::hlpGetBeautifulJsonString($data->reqHeaders) ?></textarea>
             </div>
 
-            <div class="form-group mt-3">
+            <div class="mb-3 mt-3">
                 <span class="btn btn-primary">
-                    Cookie <span class="badge badge-light">reqCookie</span>
+                    Cookie <span class="badge text-bg-light">reqCookie</span>
                 </span>
                 <textarea
                     name="reqCookie" class="form-control"
@@ -107,14 +107,14 @@ use alina\Utils\HttpRequest;
             <h2>Response</h2>
             <div class="mt-3">
                 <span class="btn btn-primary">
-                    URI <span class="badge badge-light">HttpRequest::resUrl</span>
+                    URI <span class="badge text-bg-light">HttpRequest::resUrl</span>
                 </span>
                 <input type="text" value="<?= $data->resUrl ?>" class="form-control">
             </div>
 
             <div class="mt-3">
                 <span class="btn btn-primary">
-                    Body <span class="badge badge-light">HttpRequest::respBody</span>
+                    Body <span class="badge text-bg-light">HttpRequest::respBody</span>
                 </span>
                 <textarea
                     class="form-control w-100" rows="11"
@@ -123,7 +123,7 @@ use alina\Utils\HttpRequest;
 
             <div class="mt-3">
                 <span class="btn btn-primary">
-                    Headers <span class="badge badge-light">HttpRequest::respHeadersStructurized </span>
+                    Headers <span class="badge text-bg-light">HttpRequest::respHeadersStructurized </span>
                 </span>
                 <textarea
                     class="form-control w-100"
@@ -133,7 +133,7 @@ use alina\Utils\HttpRequest;
 
             <div class="mt-3">
                 <span class="btn btn-primary">
-                    curlInfo <span class="badge badge-light">HttpRequest::curlInfo </span>
+                    curlInfo <span class="badge text-bg-light">HttpRequest::curlInfo </span>
                 </span>
                 <textarea
                     class="form-control w-100"
@@ -143,7 +143,7 @@ use alina\Utils\HttpRequest;
 
             <div class="mt-3">
                 <span class="btn btn-primary">
-                    Report <span class="badge badge-light">HttpRequest::report() </span>
+                    Report <span class="badge text-bg-light">HttpRequest::report() </span>
                 </span>
                 <textarea
                     class="form-control w-100"
@@ -160,7 +160,7 @@ use alina\Utils\HttpRequest;
 <div class="row">
     <div class="col">
             <span class="btn btn-primary">
-                iframe <span class="badge badge-light">HttpRequest::respBody</span>
+                iframe <span class="badge text-bg-light">HttpRequest::respBody</span>
             </span>
         <iframe id="alina-dynamic-request-result" src="" class="w-100" height="500"></iframe>
         <template id="respBody">

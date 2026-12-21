@@ -15,7 +15,7 @@ $breadcrumbs = $data;
             <?php endif; ?>
         >
             <a href="<?= $item['href'] ?>"
-               class="btn btn-sm btn-secondary m-1 text-left"
+               class="btn btn-sm btn-secondary m-1 text-start"
             >
                 <?php if ($item['table'] === 'pm_work'): ?>
                     <?= (new html())->piece('_system/html/_form/table002.php', json_decode($item['txt'])) ?>

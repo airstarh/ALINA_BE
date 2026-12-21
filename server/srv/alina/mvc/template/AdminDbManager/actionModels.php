@@ -42,7 +42,7 @@ $colHeaders = array_keys((array)$models[0]);
 <?= (new htmlAlias())->piece('_system/html/_form/paginator.php', $pagination) ?>
 <div class="clear mt-3">&nbsp;</div>
 <div>
-    <table class="table-sm table-striped table-hover  table-dark alina-data-table">
+    <table class="table table-sm table-striped table-hover table-dark alina-data-table">
         <thead>
         <tr class="bg-primary text-dark">
             <th class="bg-primary sticky-top border-bottom"></th>

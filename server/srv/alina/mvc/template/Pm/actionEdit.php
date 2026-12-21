@@ -81,7 +81,7 @@ $userList     = $data['userList'];
                     <div class="mt-2">
                         <?php if (in_array($listOfTable, ['pm_organization', 'pm_department', 'pm_project', 'pm_task', 'pm_subtask'])): ?>
                             <label>
-                                <select name="manager_id" class="form-control">
+                                <select name="manager_id" class="form-select">
                                     <option value=""><?= ___('manager_id') ?></option>
                                     <?php foreach ($userList as $user): ?>
                                         <option value="<?= $user->id ?>">
@@ -100,7 +100,7 @@ $userList     = $data['userList'];
                         <?php if (in_array($listOfTable, ['pm_project', 'pm_task', 'pm_subtask'])): ?>
                             <label>
 
-                                <select name="assignee_id" class="form-control">
+                                <select name="assignee_id" class="form-select">
                                     <option value=""><?= ___('assignee_id') ?></option>
                                     <?php foreach ($userList as $user): ?>
                                         <option value="<?= $user->id ?>">
@@ -152,7 +152,7 @@ $userList     = $data['userList'];
 
                                 <div class="col">
                                     <a href="<?= $url ?>/<?= $item->id ?>"
-                                       class="btn btn-lg text-left bg-black text-white"
+                                       class="btn btn-lg text-start bg-black text-white"
                                     >
                                         <?php if ($listOfTable === 'pm_work'): ?>
                                             <?= (new html())->piece('_system/html/_form/table002.php', json_decode($item->name_human)) ?>
@@ -201,7 +201,7 @@ $userList     = $data['userList'];
 
                                 <div class="m-3">
                                     <label>
-                                        <select name="assignee_id" class="form-control">
+                                        <select name="assignee_id" class="form-select">
                                             <option value=""><?= ___('assignee_id') ?></option>
                                             <?php foreach ($userList as $user): ?>
                                                 <option value="<?= $user->id ?>">

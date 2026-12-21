@@ -17,7 +17,7 @@ $m = $data->user;
                 <div class="col-4"><a href="<?= $m->emblem ?>" target="_blank"><img src="<?= $m->emblem ?>" width="100%" clas="a-circle"></a></div>
                 <div class="col">
                     <div class="row mb-1 justify-content-center align-items-center">
-                        <div class="notranslate col font-weight-bold">
+                        <div class="notranslate col fw-bold">
                             <?= $m->firstname ?> <?= $m->lastname ?>
                         </div>
                     </div>

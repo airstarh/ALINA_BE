@@ -21,7 +21,7 @@ $i = 0;
                         <form action="" method="post" id="<?= $formRolesId ?>">
                             <input type="hidden" name="form_id" value="<?= $formRolesId ?>"/>
                             <input type="hidden" name="id" value="<?= $mUser->id ?>"/>
-                            <select name="role_ids[]" multiple class="form-control">
+                            <select name="role_ids[]" multiple class="form-select">
                                 <?php foreach ($data->roles as $role) { ?>
                                     <option
                                             value="<?= $role->id ?>"

@@ -27,7 +27,7 @@ $listWorkDone = $data['listWorkDone'];
                 <?php foreach ($list as $item): ?>
                     <div class="m-3">
                         <a href="<?= $url ?>/<?= $item->id ?>"
-                           class="btn btn-lg text-left bg-black text-white"
+                           class="btn btn-lg text-start bg-black text-white"
                         >
                             <?php if ($listOfTable === 'pm_work'): ?>
                                 <?= (new html())->piece('_system/html/_form/table002.php', json_decode($item->name_human)) ?>

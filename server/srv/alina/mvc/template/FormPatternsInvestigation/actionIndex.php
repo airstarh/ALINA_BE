@@ -4,16 +4,16 @@
 
 <div class="m-5 db-0">
     <form>
-        <div class="form-group">
-            <label for="exampleInputEmail1">Email address</label>
+        <div class="mb-3">
+            <label class="form-label" for="exampleInputEmail1">Email address</label>
             <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
             <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
         </div>
-        <div class="form-group">
-            <label for="exampleInputPassword1">Password</label>
+        <div class="mb-3">
+            <label class="form-label" for="exampleInputPassword1">Password</label>
             <input type="password" class="form-control" id="exampleInputPassword1">
         </div>
-        <div class="form-group form-check">
+        <div class="mb-3 form-check">
             <input type="checkbox" class="form-check-input" id="exampleCheck1">
             <label class="form-check-label" for="exampleCheck1">Check me out</label>
         </div>
@@ -24,13 +24,13 @@
 
 <div class="m-5 db-1">
     <form>
-        <div class="form-group">
-            <label for="exampleFormControlInput1">Email address</label>
+        <div class="mb-3">
+            <label class="form-label" for="exampleFormControlInput1">Email address</label>
             <input type="email" class="form-control" id="exampleFormControlInput1" placeholder="name@example.com">
         </div>
-        <div class="form-group">
-            <label for="exampleFormControlSelect1">Example select</label>
-            <select class="form-control" id="exampleFormControlSelect1">
+        <div class="mb-3">
+            <label class="form-label" for="exampleFormControlSelect1">Example select</label>
+            <select class="form-select" id="exampleFormControlSelect1">
                 <option>1</option>
                 <option>2</option>
                 <option>3</option>
@@ -38,9 +38,9 @@
                 <option>5</option>
             </select>
         </div>
-        <div class="form-group">
-            <label for="exampleFormControlSelect2">Example multiple select</label>
-            <select multiple class="form-control" id="exampleFormControlSelect2">
+        <div class="mb-3">
+            <label class="form-label" for="exampleFormControlSelect2">Example multiple select</label>
+            <select multiple class="form-select" id="exampleFormControlSelect2">
                 <option>1</option>
                 <option>2</option>
                 <option>3</option>
@@ -48,8 +48,8 @@
                 <option>5</option>
             </select>
         </div>
-        <div class="form-group">
-            <label for="exampleFormControlTextarea1">Example textarea</label>
+        <div class="mb-3">
+            <label class="form-label" for="exampleFormControlTextarea1">Example textarea</label>
             <textarea class="form-control" id="exampleFormControlTextarea1" rows="3"></textarea>
         </div>
     </form>
@@ -57,9 +57,9 @@
 
 <div class="m-5 db-2">
     <form>
-        <div class="form-group">
-            <label for="formControlRange">Example Range input</label>
-            <input type="range" class="form-control-range" id="formControlRange">
+        <div class="mb-3">
+            <label class="form-label" for="formControlRange">Example Range input</label>
+            <input type="range" class="form-range" id="formControlRange">
         </div>
     </form>
 </div>
@@ -67,19 +67,19 @@
 
 <div class="m-5 db-3">
     <form>
-        <div class="form-group row">
-            <label for="inputEmail3" class="col-sm-2 col-form-label">Email</label>
+        <div class="mb-3 row">
+            <label class="form-label" for="inputEmail3" class="col-sm-2 col-form-label">Email</label>
             <div class="col-sm-10">
                 <input type="email" class="form-control" id="inputEmail3">
             </div>
         </div>
-        <div class="form-group row">
-            <label for="inputPassword3" class="col-sm-2 col-form-label">Password</label>
+        <div class="mb-3 row">
+            <label class="form-label" for="inputPassword3" class="col-sm-2 col-form-label">Password</label>
             <div class="col-sm-10">
                 <input type="password" class="form-control" id="inputPassword3">
             </div>
         </div>
-        <fieldset class="form-group row">
+        <fieldset class="mb-3 row">
             <legend class="col-form-label col-sm-2 float-sm-left pt-0">Radios</legend>
             <div class="col-sm-10">
                 <div class="form-check">
@@ -102,7 +102,7 @@
                 </div>
             </div>
         </fieldset>
-        <div class="form-group row">
+        <div class="mb-3 row">
             <div class="col-sm-10 offset-sm-2">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="gridCheck1">
@@ -112,7 +112,7 @@
                 </div>
             </div>
         </div>
-        <div class="form-group row">
+        <div class="mb-3 row">
             <div class="col-sm-10">
                 <button type="submit" class="btn btn-primary">Sign in</button>
             </div>
@@ -122,17 +122,15 @@
 
 <div class="m-5 db-4">
     <form>
-        <div class="form-row align-items-center">
+        <div class="row g-2 align-items-center">
             <div class="col-auto">
-                <label class="sr-only" for="inlineFormInput">Name</label>
+                <label class="visually-hidden" for="inlineFormInput">Name</label>
                 <input type="text" class="form-control mb-2" id="inlineFormInput" placeholder="Jane Doe">
             </div>
             <div class="col-auto">
-                <label class="sr-only" for="inlineFormInputGroup">Username</label>
+                <label class="visually-hidden" for="inlineFormInputGroup">Username</label>
                 <div class="input-group mb-2">
-                    <div class="input-group-prepend">
-                        <div class="input-group-text">@</div>
-                    </div>
+                    <div class="input-group-text">@</div>
                     <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="Username">
                 </div>
             </div>
@@ -152,13 +150,13 @@
 </div>
 
 <div class="m-5 db-5">
-    <div class="custom-control custom-radio custom-control-inline">
-        <input type="radio" id="customRadioInline1" name="customRadioInline" class="custom-control-input">
-        <label class="custom-control-label" for="customRadioInline1">Toggle this custom radio</label>
+    <div class="form-check form-check-inline">
+        <input type="radio" id="customRadioInline1" name="customRadioInline" class="form-check-input">
+        <label class="form-check-label" for="customRadioInline1">Toggle this custom radio</label>
     </div>
-    <div class="custom-control custom-radio custom-control-inline">
-        <input type="radio" id="customRadioInline2" name="customRadioInline" class="custom-control-input">
-        <label class="custom-control-label" for="customRadioInline2">Or toggle this other custom radio</label>
+    <div class="form-check form-check-inline">
+        <input type="radio" id="customRadioInline2" name="customRadioInline" class="form-check-input">
+        <label class="form-check-label" for="customRadioInline2">Or toggle this other custom radio</label>
     </div>
 </div>
 
@@ -177,15 +175,15 @@
             </div>
             <div class="mt-3">
                 <label>input radio</label>
-                <input type="radio" name="radio[]" value="1" class="form-control">
-                <input type="radio" name="radio[]" value="2" class="form-control">
-                <input type="radio" name="radio[]" value="3" class="form-control">
+                <input type="radio" name="radio[]" value="1" class="form-check-input">
+                <input type="radio" name="radio[]" value="2" class="form-check-input">
+                <input type="radio" name="radio[]" value="3" class="form-check-input">
             </div>
             <div class="mt-3">
                 <label>input checkbox</label>
-                <input type="checkbox" name="checkbox[a]" value="10" class="form-control">
-                <input type="checkbox" name="checkbox[b]" value="20" class="form-control">
-                <input type="checkbox" name="checkbox[c]" value="30" class="form-control">
+                <input type="checkbox" name="checkbox[a]" value="10" class="form-check-input">
+                <input type="checkbox" name="checkbox[b]" value="20" class="form-check-input">
+                <input type="checkbox" name="checkbox[c]" value="30" class="form-check-input">
             </div>
             <div class="mt-3">
                 <label>input</label>

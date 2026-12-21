@@ -27,7 +27,7 @@ if ($name === 'password') {
 #endregion PROCESSING
 ##################################################
 ?>
-<div class="form-group mt-3">
+<div class="mb-3 mt-3">
     <label class="d-block">
         <?= htmlAlias::elBootstrapBadge([
             'title' => $_name,

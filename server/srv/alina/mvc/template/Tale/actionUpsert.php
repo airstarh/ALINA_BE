@@ -6,9 +6,9 @@ use alina\Utils\DateTime;
 ?>
 <div class="container p-0 mt-5 mb-5 divine-shadow">
     <?php if ($data->is_header_hidden != 1) { ?>
-        <div class="row no-gutters">
+        <div class="row g-0">
             <div class="col" style="position: relative">
-                <h1 class="notranslate m-0 p-3 text-left rounded alina-tale-header corporate-bg-gradient">
+                <h1 class="notranslate m-0 p-3 text-start rounded alina-tale-header corporate-bg-gradient">
                     <a
                         href="<?= AlinaFePath('taleUpsert') ?>/<?= $data->id ?>"
                         class="m-0"
@@ -18,7 +18,7 @@ use alina\Utils\DateTime;
                     <div style="position: absolute; right: 1%; bottom: -1rem; z-index: 10;">
                         <a
                             href="<?= AlinaFePath('taleUpsert') ?>/<?= $data->id ?>"
-                            class="btn-sm text-left mb-1 corporate-bg-gradient no-decoration"
+                            class="btn btn-sm text-start mb-1 corporate-bg-gradient no-decoration"
                         ><?= DateTime::toHumanDateTime($data->publish_at) ?></a>
                     </div>
                 <?php } ?>
@@ -30,9 +30,9 @@ use alina\Utils\DateTime;
     <!-- -->
     <?php if ($data->is_avatar_hidden != 1) { ?>
         <div class="mt-2 mb-2">&nbsp;</div>
-        <div class="row no-gutters">
+        <div class="row g-0">
             <div class="col-auto">
-                    <span class="btn-secondary text-left text-nowrap badge-pill p-2">
+                    <span class="text-bg-secondary text-start text-nowrap rounded-pill p-2">
                         <a
                             href="<?= AlinaFePath('profile') ?>/<?= $data->owner_id ?>"
                             class="fixed-height-150px"
@@ -51,10 +51,10 @@ use alina\Utils\DateTime;
     <!-- -->
     <!-- -->
     <div class="mt-1">&nbsp;</div>
-    <div class="row no-gutters">
+    <div class="row g-0">
         <div class="col mx-auto">
             <div>
-                <div class="row no-gutters">
+                <div class="row g-0">
                     <div class="col">
                         <div class="ck-content">
                             <div class="notranslate">
@@ -71,7 +71,7 @@ use alina\Utils\DateTime;
                 <? } ?>
 
                 <div class="mt-3">&nbsp;</div>
-                <div class="row no-gutters">
+                <div class="row g-0">
                     <div class="col">
                         <iframe
                             class="AlinaIframe AlinaIframe-tale AlinaIframe-tale-<?= $data->id ?>"

@@ -68,7 +68,7 @@ return [
             '/kiss/their.bootstrap/jquery-ui.css',
 
             //Bootstrap Framework.
-            '/kiss/their.bootstrap/bootstrap.css',
+            '/kiss/their.bootstrap/bootstrap.min.css',
             '/kiss/their.bootstrap-icons/bootstrap-icons.css',
 
             // Ckeditor
@@ -86,8 +86,7 @@ return [
             '/kiss/their.bootstrap/jquery-ui.js',
 
             //Bootstrap JS
-            '/kiss/their.bootstrap/popper.js',
-            '/kiss/their.bootstrap/bootstrap.js',
+            '/kiss/their.bootstrap/bootstrap.bundle.min.js',
 
             // Alina.
             '/kiss/alina.js/alina-js-collector.php',

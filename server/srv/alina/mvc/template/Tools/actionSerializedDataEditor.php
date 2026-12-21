@@ -9,7 +9,7 @@ use alina\Utils\Data as DataAlias;
 <div>
     <div class="mt-5"></div>
     <h1><?= GlobalRequestStorage::get('pageTitle') ?>
-        <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+        <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
             See the description
         </button>
     </h1>

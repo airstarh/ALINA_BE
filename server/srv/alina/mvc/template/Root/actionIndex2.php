@@ -6,7 +6,7 @@ use alina\Utils\Html as HtmlAlias;
 ?>
 <div class="mt-5">
     <table class="table">
-        <thead class="thead-dark">
+        <thead class="table-dark">
         <tr>
             <th>LINK</th>
             <th>DESCRIPTION</th>

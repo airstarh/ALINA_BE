@@ -51,7 +51,7 @@ $_value_keys = array_keys($_value);
 #####
 ?>
 
-<div class="form-group mt-3">
+<div class="mb-3 mt-3">
 
     <label class="d-block">
         <?= htmlAlias::elBootstrapBadge([
@@ -60,7 +60,7 @@ $_value_keys = array_keys($_value);
         ]) ?>
         <select
                 name="<?= $name ?>"
-                class="form-control"
+                class="form-select"
             <?= $multiple ? 'multiple' : '' ?>
             <?= $disabled ? 'disabled' : '' ?>
             <?= $required ? 'required' : '' ?>

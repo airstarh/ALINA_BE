@@ -9,13 +9,8 @@ use alina\mvc\View\html as htmlAlias;
             <input type="hidden" name="MAX_FILE_SIZE" value="9999999999"/>
             <input type="hidden" name="form_id" value="actionCommon"/>
             <div class="input-group mb-3">
-                <div class="input-group-prepend">
-                    <span class="input-group-text">Upload</span>
-                </div>
-                <div class="custom-file">
-                    <input type="file" class="custom-file-input" id="inputGroupFile01" multiple name="<?= ALINA_FILE_UPLOAD_KEY ?>[]">
-                    <label class="custom-file-label" for="inputGroupFile01">Choose file</label>
-                </div>
+                <label class="input-group-text" for="inputGroupFile01">Upload</label>
+                <input type="file" class="form-control" id="inputGroupFile01" multiple name="<?= ALINA_FILE_UPLOAD_KEY ?>[]">
             </div>
 
 
