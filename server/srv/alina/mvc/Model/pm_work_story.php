@@ -302,10 +302,7 @@ class pm_work_story extends _BaseAlinaModel
 
     public function hookRightAfterSave($data)
     {
-        Message::setInfo(implode(' ', [
-            'Archived Work Done:',
-            $data->id,
-        ]));
+        Message::setInfo('Archived Work Done: %s', [$data->id]);
     }
     #####
 }

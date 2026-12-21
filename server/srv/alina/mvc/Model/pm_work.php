@@ -289,15 +289,11 @@ class pm_work extends _BaseAlinaModel
                     $counterUpdated[] = $item->id;
                     (new pm_work_done())->updateById($item);
                 }
-                Message::setSuccess(implode(' ', [
-                    'Updated',
-                    'Work ID:',
+                Message::setSuccess('Updated Work ID: %s New Work price: %s Updated Done Works: %s', [
                     $this->id,
-                    'New Work price:',
                     $this->attributes->price_this_work,
-                    'Updated Done Works:',
                     count($counterUpdated),
-                ]));
+                ]);
             }
         }
 

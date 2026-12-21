@@ -246,8 +246,8 @@ class AppExceptionCatcher
 
             if (isset($dbgCfg['toPage']) && $dbgCfg['toPage']) {
                 Message::setDanger('Provide this number to your Admin: %s', [(string) Watcher::obj()->id()]);
-                Message::setDanger($this->eString, [(string) Watcher::obj()->id()]);
-                MessageAdmin::setDanger($eMsg);
+                Message::setDanger($this->eString, translate: false);
+                MessageAdmin::setDanger($eMsg, translate: false);
             }
 
             if (isset($dbgCfg['toFile']) && $dbgCfg['toFile']) {

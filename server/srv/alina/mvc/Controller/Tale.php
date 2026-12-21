@@ -306,7 +306,7 @@ class Tale
             $rootTaleId = static::pinnedCommentRootId($comment);
         }
         catch (InvalidArgumentException $e) {
-            AlinaReject(null, 400, $e->getMessage());
+            AlinaReject(null, 400, $e->getMessage(), translate: false);
         }
 
         $rootTale = (new taleAlias())->getById($rootTaleId);

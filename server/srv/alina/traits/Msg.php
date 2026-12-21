@@ -30,6 +30,7 @@ trait Msg
      * @param $text
      * @param array $params
      * @param int $status
+     * @param bool $translate
      * @return static
      * @see https://getbootstrap.com/docs/4.0/components/alerts/
      * alert alert-primary
@@ -42,13 +43,15 @@ trait Msg
      * alert alert-dark
      *
      */
-    protected static function set($text, $params = [], $status = 1)
+    protected static function set($text, $params = [], $status = 1, bool $translate = true)
     {
         if (! is_string($text)) {
-            $text = var_export($text, 1);
+            $text      = var_export($text, true);
+            $translate = false;
         }
         $_this                 = new static();
-        $_this->templateString = ___($text);
+        $_this->templateString = $text;
+        $_this->translate      = $translate;
         $_this->params         = Data::toArray($params);
         $_this->status         = $status;
         $_this->isShown        = false;
@@ -59,32 +62,32 @@ trait Msg
 
     ###############
     #region Set
-    public static function setSuccess($text, $params = [])
+    public static function setSuccess($text, $params = [], bool $translate = true)
     {
         $status = 0;
 
-        return static::set($text, $params, $status);
+        return static::set($text, $params, $status, $translate);
     }
 
-    public static function setInfo($text, $params = [])
+    public static function setInfo($text, $params = [], bool $translate = true)
     {
         $status = 1;
 
-        return static::set($text, $params, $status);
+        return static::set($text, $params, $status, $translate);
     }
 
-    public static function setWarning($text, $params = [])
+    public static function setWarning($text, $params = [], bool $translate = true)
     {
         $status = 2;
 
-        return static::set($text, $params, $status);
+        return static::set($text, $params, $status, $translate);
     }
 
-    public static function setDanger($text, $params = [])
+    public static function setDanger($text, $params = [], bool $translate = true)
     {
         $status = 3;
 
-        return static::set($text, $params, $status);
+        return static::set($text, $params, $status, $translate);
     }
 
     #rendegion Set
@@ -108,7 +111,8 @@ trait Msg
             static::set(
                 $msg->text,
                 [],
-                $msg->status
+                $msg->status,
+                translate: false
             );
         }
     }
@@ -161,6 +165,7 @@ trait Msg
                     'id'             => $message->id,
                     'params'         => $message->params,
                     'templateString' => $message->templateString,
+                    'translate'      => $message->translate,
                 ];
                 // $message->isShown = true;
                 // static::removeById($message->id);
@@ -196,6 +201,7 @@ trait Msg
     ##################################################
     #region Message Object
     public $id;
+    public bool $translate = true;
     public $templateString = '';
     public $params         = [];
     public $messageRawText = '';
@@ -218,8 +224,15 @@ trait Msg
             $this->templateString = Data::hlpGetBeautifulJsonString($this->templateString);
         }
 
+        if (! $this->translate) {
+            $this->messageRawText = $this->templateString;
+
+            return $this->messageRawText;
+        }
+
+        $template = ___($this->templateString);
         try {
-            $this->messageRawText = vsprintf($this->templateString, $this->params);
+            $this->messageRawText = vsprintf($template, $this->params);
         }
         catch (Throwable $e) {
             $this->messageRawText = '';

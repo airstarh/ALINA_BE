@@ -142,10 +142,10 @@ function AlinaAccessIfAdminOrModerator()
 
 #####
 
-function AlinaReject($page = null, $code = 403, $message = 'ACCESS DENIED', $messageParams = [])
+function AlinaReject($page = null, $code = 403, $message = 'ACCESS DENIED', $messageParams = [], bool $translate = true)
 {
     AlinaResponseSuccess(0);
-    Message::setDanger($message, $messageParams);
+    Message::setDanger($message, $messageParams, $translate);
 
     if ($page) {
         if (Request::obj()->AJAX) {
@@ -182,21 +182,21 @@ function AlinaRejectIfNotLoggedIn($code = 302)
 function AlinaRejectIfNotAdmin()
 {
     if (! AlinaAccessIfAdmin()) {
-        AlinaReject(null, 403, ___('DENIED'));
+        AlinaReject(null, 403, 'DENIED');
     }
 }
 
 function AlinaRejectIfNotAdminOrModeratorOrOwner($id)
 {
     if (! AlinaAccessIfAdminOrModeratorOrOwner($id)) {
-        AlinaReject(null, 403, ___('DENIED'));
+        AlinaReject(null, 403, 'DENIED');
     }
 }
 
 function AlinaRejectIfNotAdminOrModerator()
 {
     if (! AlinaAccessIfAdminOrModerator()) {
-        AlinaReject(null, 403, ___('DENIED'));
+        AlinaReject(null, 403, 'DENIED');
     }
 }
 
@@ -204,7 +204,7 @@ function AlinaRejectIfNotAdminOrModerator()
 function AlinaRejectIfNotAjax()
 {
     if (! Request::obj()->AJAX) {
-        AlinaReject(null, 403, ___('DENIED'));
+        AlinaReject(null, 403, 'DENIED');
     }
 }
 

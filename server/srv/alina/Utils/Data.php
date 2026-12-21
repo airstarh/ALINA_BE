@@ -555,7 +555,7 @@ class Data
             ####################################################################################################
         }
         catch (ErrorException $e) {
-            Message::setDanger($e->getMessage());
+            Message::setDanger($e->getMessage(), translate: false);
 
             return false;
         }
