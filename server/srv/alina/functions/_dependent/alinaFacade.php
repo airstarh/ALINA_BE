@@ -325,6 +325,16 @@ function ___($str)
     }
 }
 
+function ___plural(string $str, int $count): string
+{
+    try {
+        return AlinaTranslate::obj()->plural($str, $count);
+    }
+    catch (Exception $e) {
+        return $str;
+    }
+}
+
 function ___p(string $str, array $params)
 {
     try {

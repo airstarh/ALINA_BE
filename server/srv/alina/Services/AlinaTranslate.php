@@ -28,12 +28,53 @@ class AlinaTranslate
 
     public function t(?string $str, ?string $language = null)
     {
+        return $this->resolve($str, $language)[0];
+    }
+
+    public function plural(string $str, int $count, ?string $language = null): string
+    {
+        [$text, $locale] = $this->resolve($str, $language);
+        if ($locale === null) {
+            return $text;
+        }
+
+        $forms = array_map('trim', explode('|', $text));
+        $size  = count($forms);
+        $n     = abs($count);
+        $index = match (true) {
+            $size === 1 => 0,
+            $size === 2 => $n === 1 ? 0 : 1,
+            $locale === 'ru_RU' => $this->russianPluralIndex($n, $size),
+            default => min($n, 2),
+        };
+
+        return str_replace('{count}', (string) $count, $forms[$index]);
+    }
+
+    private function russianPluralIndex(int $n, int $size): int
+    {
+        $offset = $size === 4 ? 1 : 0;
+        if ($n === 0 && $offset) {
+            return 0;
+        }
+
+        $last = $n % 10;
+        return $offset + match (true) {
+            $n % 100 >= 11 && $n % 100 <= 14 => 2,
+            $last === 1 => 0,
+            $last >= 2 && $last <= 4 => 1,
+            default => 2,
+        };
+    }
+
+    private function resolve(?string $str, ?string $language): array
+    {
         if (empty($str)) {
-            return '';
+            return ['', null];
         }
 
         if (\mb_strlen($str) > 444) {
-            return $str;
+            return [$str, null];
         }
 
         $language = $language ?? $this->LANGUAGE;
@@ -43,11 +84,11 @@ class AlinaTranslate
             foreach ([$this->vocLocales[$language] ?? $language, 'en_US'] as $column) {
                 $value = $row->{$column} ?? null;
                 if (is_string($value) && trim($value) !== '') {
-                    return $value;
+                    return [$value, $column];
                 }
             }
 
-            return $str;
+            return [$str, null];
         }
 
         try {
@@ -57,10 +98,10 @@ class AlinaTranslate
             $this->dict[$str] = (object) ['from' => $str];
         }
         catch (Throwable $s) {
-            return $str;
+            return [$str, null];
         }
 
-        return $str;
+        return [$str, null];
     }
 
     private function discoverLanguage()
