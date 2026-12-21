@@ -69,6 +69,7 @@ return [
 
             //Bootstrap Framework.
             '/kiss/their.bootstrap/bootstrap.css',
+            '/kiss/their.bootstrap-icons/bootstrap-icons.css',
 
             // Ckeditor
             //@see https://ckeditor.com/docs/ckeditor5/latest/builds/guides/integration/content-styles.html#sharing-content-styles-between-frontend-and-backend
