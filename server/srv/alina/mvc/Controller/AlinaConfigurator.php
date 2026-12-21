@@ -25,6 +25,11 @@ class AlinaConfigurator
         AlinaEcho((new html())->piece('/AlinaConfigurator/js/js.php', $vd));
     }
 
+    public function actionCss()
+    {
+        AlinaEcho((new html())->css());
+    }
+
     public function actionDict()
     {
         header('Content-Type: application/javascript; charset=utf-8');

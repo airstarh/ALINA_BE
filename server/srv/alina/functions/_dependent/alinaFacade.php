@@ -7,6 +7,7 @@ use alina\GlobalRequestStorage;
 use alina\Message;
 use alina\MessageAdmin;
 use alina\mvc\Model\CurrentUser;
+use alina\mvc\View\html;
 use alina\Router;
 use alina\Services\AlinaTranslate;
 use alina\Utils\Data;
@@ -297,6 +298,7 @@ function AlinaFeHtml(string $app = 'vue'): string
 
     return strtr($html, [
         'PHP_REPLACE_ALINA_FE_TITLE'   => htmlspecialchars((string) $title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        '<!--PHP_REPLACE_CSS-->'       => (new html())->css(),
         '<!--PHP_REPLACE_ANALYTICS-->' => is_file($analytics) ? Sys::template($analytics) : '',
     ]);
 }
