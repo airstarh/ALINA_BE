@@ -271,30 +271,32 @@ figure.alina-figure-content {
 
 /*##################################################*/
 /*region TALE */
-.alina-tale-date {
-    position: absolute;
-    right: 1%;
-    bottom: 0;
-    z-index: 1;
-    transform: translateY(50%);
 
-    & .alina-tale-date-link {
-        display: inline-block;
-        padding: 2px !important;
-        font-size: min(2vmin, .8rem);
-        line-height: 1.2;
-    }
-}
 
 .alina-tale-wrapper {
     width: 100%;
     margin-inline: auto;
     background-color: #272727;
-}
 
-.alina-tale-wrapper .edit-section-button-active {
-    background-color: #0b3d91 !important;
-    outline-color: #0b3d91 !important;
+    & .edit-section-button-active {
+        background-color: #0b3d91 !important;
+        outline-color: #0b3d91 !important;
+    }
+
+    & .alina-tale-date {
+        position: absolute;
+        right: 1%;
+        bottom: 0;
+        z-index: 1;
+        transform: translateY(50%);
+
+        & .alina-tale-date-link {
+            display: inline-block;
+            padding: 2px !important;
+            font-size: min(2vmin, .8rem);
+            line-height: 1.2;
+        }
+    }
 }
 
 /* endregion TALE */
