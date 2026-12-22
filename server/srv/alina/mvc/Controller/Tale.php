@@ -45,7 +45,16 @@ class Tale
         $isPostMethod = Request::obj()->isPostPutDelete($post);
 
         ##################################################
-        if (empty($vd->id) || ! is_numeric($vd->id)) {
+        $newComment = $isPostMethod && empty($vd->id) && $vd->form_id === 'actionCommentAdd';
+        if ($newComment) {
+            AlinaRejectIfNotLoggedIn();
+            if (empty($vd->answer_to_tale_id)) {
+                AlinaReject(null, 400, 'Missing comment parent');
+            }
+            $vd->owner_id     = CurrentUser::obj()->id();
+            $vd->is_submitted = 0;
+        }
+        elseif (empty($vd->id) || ! is_numeric($vd->id)) {
             AlinaRejectIfNotLoggedIn();
             $vd->id           = null;
             $vd->is_submitted = 0;
@@ -54,18 +63,18 @@ class Tale
             $path = Sys::isAjax() ? AlinaFePath('taleUpsert') : '/tale/upsert';
             Sys::redirect("{$path}/{$mTale->id}", 307);
         }
-
-        $dbResult = $mTale->getById($vd->id);
-
-        if (empty($mTale->id)) {
-            AlinaReject();
+        else {
+            $dbResult = $mTale->getById($vd->id);
+            if (empty($mTale->id)) {
+                AlinaReject();
+            }
         }
 
         ########################################
         ########################################
         ########################################
         # region POST
-        if ($isPostMethod) {
+        if ($isPostMethod && ! $newComment) {
             AlinaRejectIfNotLoggedIn();
             $vd = Data::mergeObjects(
                 $vd,
@@ -74,7 +83,9 @@ class Tale
             );
 
             AlinaRejectIfNotAdminOrModeratorOrOwner($vd->owner_id);
+        }
 
+        if ($isPostMethod) {
             Transaction::begin(__FUNCTION__);
             #####
             #region CHECK iF UPDATE or INSERT
@@ -134,7 +145,11 @@ class Tale
             #####
             $vd->is_submitted = 1;
             ##################################################
-            $dbResult = $mTale->updateById($vd);
+            $dbResult = $newComment ? $mTale->insert($vd) : $mTale->updateById($vd);
+            if ($newComment && empty($dbResult->answer_to_tale_id)) {
+                Transaction::rollback();
+                AlinaReject(null, 400, 'Invalid comment parent');
+            }
             ##################################################
             #region Custom route-alias processing
             //ToDo: ROLES!!!
