@@ -158,6 +158,20 @@ table.alina-table-stick-header thead th
     padding: 1px;
 }
 
+.alina-flex-vertical-content:has(> .alina-auth-form)
+{
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+}
+
+.alina-auth-form
+{
+    width: 100%;
+    max-width: 41.25rem;
+    margin: auto;
+}
+
 .m-buttons-1 button,
 .m-buttons-1 a
 {
