@@ -11,6 +11,7 @@ use alina\mvc\Model\rbac_user_role;
 use alina\mvc\Model\user;
 use alina\mvc\Model\watch_login;
 use alina\mvc\View\html as htmlAlias;
+use alina\mvc\View\json as jsonView;
 use alina\Utils\Data;
 use alina\Utils\Request;
 use alina\Utils\Sys;
@@ -29,7 +30,7 @@ class Auth
 
         ##################################################
         if (AlinaAccessIfLoggedIn()) {
-            Sys::redirect('/');
+            Sys::redirect(AlinaFePath('profile'));
         }
         ##################################################
         $path = AlinaFePath('login');
@@ -302,11 +303,10 @@ class Auth
 
     public function actionLogout()
     {
-        $vd       = (object)[];
-        $vd->name = CurrentUser::obj()->name();
         CurrentUser::obj()->LogOut();
-        //Message::setSuccess('THanks for being with us!');
-        Sys::redirect('/tale/feed', 303);
+        AlinaRedirectIfNotAjax(AlinaFePath('feed'), 303);
+        AlinaResponseSuccess(1);
+        AlinaEcho((new jsonView())->standardRestApiResponse());
     }
 
     public function actionResetPasswordRequest()
