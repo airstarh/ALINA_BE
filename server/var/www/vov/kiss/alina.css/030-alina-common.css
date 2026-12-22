@@ -270,6 +270,51 @@ figure.alina-figure-content
     color: white;
 }
 
+.alina-tale-date {
+    position: absolute;
+    right: 1%;
+    bottom: 0;
+    z-index: 1;
+    transform: translateY(50%);
+}
+
+.alina-tale-date-link {
+    display: inline-block;
+    padding: 2px !important;
+    font-size: min(2vmin, .8rem);
+    line-height: 1.2;
+}
+
+.alina-tale-wrapper {
+    width: 100%;
+    margin-inline: auto;
+    background-color: #272727;
+}
+
+.alina-tale-wrapper .edit-section-button-active {
+    background-color: #0b3d91 !important;
+    outline-color: #0b3d91 !important;
+}
+
+.alina-user-avatar-wrapper {
+    background-color: #22222288;
+    border-radius: 25px;
+}
+
+a.alina-user-avatar,
+a.alina-user-avatar:hover,
+a.alina-user-avatar:focus,
+a.alina-user-avatar:visited,
+a.alina-user-avatar:active {
+    display: inline-block;
+    max-width: 24ch;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: middle;
+    text-decoration: none !important;
+}
+
 .alina-tale-header a,
 .alina-tale-header a:hover,
 .alina-tale-header a:visited,
@@ -321,7 +366,7 @@ img.a-circle {
 }
 
 .divine-shadow {
-    box-shadow: 0 33px 50px 25px rgba(0, 0, 0, 0.7);
+    box-shadow: 20px 25px 10px 1px rgba(0, 0, 0, 0.3);
 }
 /*endregion UTILS*/
 /*##################################################*/

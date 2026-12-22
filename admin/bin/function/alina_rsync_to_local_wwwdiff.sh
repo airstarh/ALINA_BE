@@ -36,6 +36,8 @@ alina_rsync_to_local_wwwdiff() {
         --filter='P **/uploads/' \
         --filter='- **/apps/' \
         --filter='P **/apps/' \
+        --filter='- **/addon/' \
+        --filter='P **/addon/' \
         "$SOURCE_DIFF/" \
         "$SOURCE_BASE/" \
         "$TARGET/"

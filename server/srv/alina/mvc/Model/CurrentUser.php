@@ -327,7 +327,7 @@ final class CurrentUser
         $res = $this->mUser->attributes->mail ?? '';
 
         if (empty($res)) {
-            $res = 'Sign In';
+            $res = ___('Sign In');
         }
 
         return $res;
