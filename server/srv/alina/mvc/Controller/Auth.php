@@ -34,7 +34,7 @@ class Auth
         }
         ##################################################
         $path = AlinaFePath('login');
-        AlinaRedirectIfNotAjax($path, 303, true);
+        AlinaRedirectIfNotAjax($path, 303);
         ##################################################
         $vd = (object)[
             'form_id'  => __FUNCTION__,
@@ -99,7 +99,7 @@ class Auth
 
         ##################################################
         $path = AlinaFePath('register');
-        AlinaRedirectIfNotAjax($path, 303, true);
+        AlinaRedirectIfNotAjax($path, 303);
         ##################################################
         $vd = (object)[
             'form_id'          => __FUNCTION__,
@@ -150,7 +150,7 @@ class Auth
         ##################################################
         if (! Request::obj()->AJAX) {
             $path = AlinaFePath('profile');
-            AlinaRedirectIfNotAjax($path, 303, true);
+            AlinaRedirectIfNotAjax($path, 303);
         }
         ##################################################
         $vd = (object)[
@@ -165,7 +165,7 @@ class Auth
             $id = $post->id;
             ##################################################
             $path = AlinaFePath('profile');
-            AlinaRedirectIfNotAjax($path, 303, true);
+            AlinaRedirectIfNotAjax($path, 303);
 
             ##################################################
             if (AlinaAccessIfAdminOrModeratorOrOwner($post->id)) {
@@ -313,7 +313,7 @@ class Auth
     {
         ##################################################
         $path = AlinaFePath('resetPasswordRequest');
-        AlinaRedirectIfNotAjax($path, 303, true);
+        AlinaRedirectIfNotAjax($path, 303);
         ##################################################
         $vd = (object)[
             'form_id' => __FUNCTION__,
@@ -359,7 +359,7 @@ class Auth
     {
         ##################################################
         $path = AlinaFePath('resetPasswordWithCode');
-        AlinaRedirectIfNotAjax($path, 303, true);
+        AlinaRedirectIfNotAjax($path, 303);
         ##################################################
         $rd = Request::obj()->R;
         $vd = (object)[
@@ -415,7 +415,7 @@ class Auth
     {
         ##################################################
         $path = AlinaFePath('changePassword');
-        AlinaRedirectIfNotAjax('$path', 303, true);
+        AlinaRedirectIfNotAjax($path, 303);
 
         ##################################################
         if (! AlinaAccessIfLoggedIn()) {
