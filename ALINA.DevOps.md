@@ -16,3 +16,9 @@ Principal examle:
 
 All admin-related things are in:
     ./admin
+
+Local development application:
+    https://zero.home:50443/#/
+
+Local ALINA_FE dev application (npm run dev:zero):
+    https://localhost:8082/apps/vue/
