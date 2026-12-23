@@ -273,6 +273,26 @@ class FileUpload
         AlinaEcho((new htmlAlias())->page($result));
     }
 
+    public function actionText($id)
+    {
+        $file = (new file())->getById((int)$id);
+        $path = (string)($file->dir ?? '');
+
+        if (empty($file->id) || ! is_file($path) || ! is_readable($path)) {
+            http_response_code(404);
+
+            return;
+        }
+
+        $name = (string)($file->name_human ?: $file->name_fs ?: 'file.txt');
+        $name = preg_replace('/[\r\n"]+/', '_', basename($name));
+
+        header('Content-Type: text/plain; charset=UTF-8');
+        header('Content-Disposition: inline; filename="' . $name . '"');
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+    }
+
     ##################################################
     #region Utils
     protected function processUpload()
