@@ -4,6 +4,14 @@
 
 ALINA is a self-hosted collaboration and communication tool for corporate users and teams. It brings team conversations, video communication, publishing, discussions, and shared files together in one application.
 
+## Documentation:
+
+[Architecture](ALINA.ARCHITECTURE.md) 
+
+[Code contracts](ALINA.CODE_CONTRACT.md) 
+
+[Build, Deploy, Administration](ALINA.DevOps.md)
+
 ## Core features
 
 - **Text chat** — room-based team communication with invitations, mentions, replies, and configurable guest access.

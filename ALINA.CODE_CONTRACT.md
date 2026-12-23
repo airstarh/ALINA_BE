@@ -1,4 +1,4 @@
-# ALINA
+# ALINA code contracts
 
 Do always follow code traditions.
 
