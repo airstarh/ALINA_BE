@@ -8,8 +8,9 @@ to be enabled independently and extracted into separate deployments if needed.
 
 ## ALINA_BE: backend and deployment core
 
-`ALINA_BE` contains the PHP backend, runtime configuration, persistent data
-layout, and Docker Compose definitions that assemble the application.
+`ALINA_BE`  
+    contains the PHP backend, runtime configuration, persistent data
+    layout, and Docker Compose definitions that assemble the application.
 
 ### Docker Compose layout
 
@@ -32,17 +33,24 @@ The scripts under `admin/` select and combine these files for each environment.
 
 ### Repository layout
 
-- `server/` contains the runtime tree: application source, consumer-specific
-  code, web roots, service configuration, logs, and temporary data.
-- `admin/` contains profile-aware Bash tooling for development, validation,
-  deployment, maintenance, and system administration.
-- `database/` contains persistent MySQL data and temporary database storage.
-- `server_specific/` contains configuration layered onto service images, such
-  as PHP and PHP-FPM configuration.
-- `Dockerfile.d/` contains Docker build contexts and Dockerfiles.
-- `_GITOUT/` contains local environment data and development-only material that
-  must not enter the production or remote repository. This includes secrets in
-  `_GITOUT/env/` and documentation and tests in `_GITOUT/_DEVONLY/`.
+- `server/`  
+    contains the runtime tree: application source, consumer-specific
+    code, web roots, service configuration, logs, and temporary data.
+- `admin/`  
+    contains profile-aware Bash tooling for development, validation,
+    deployment, maintenance, and system administration.
+- `database/`  
+    contains persistent MySQL data and temporary database storage.
+- `server_specific/`  
+    contains configuration layered onto service images, such
+    as PHP and PHP-FPM configuration.
+- `Dockerfile.d/`  
+    contains Docker build contexts and Dockerfiles.
+- `_GITOUT/`  
+    contains local environment data and development-only material that
+    must not enter the production or remote repository. This includes secrets in
+  `_GITOUT/env/`  
+    and documentation and tests in `_GITOUT/_DEVONLY/`.
 
 ## ALINA_FE: core frontend
 
@@ -69,3 +77,13 @@ For access to the video-chat code or a demonstration, contact
 <vsevolod.azovsky@gmail.com>.
 
 ## ALINA_STORAGE - backups and data related to install, build and maintain needs
+
+//ToDO: ...
+
+## ALINA code contracts:
+
+    ./ALINA.CODE_CONTRACT.md
+
+## ALINA DevOps. Build, Deploy, Administration
+
+    ./ALINA.DevOps.md
