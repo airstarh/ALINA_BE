@@ -29,3 +29,9 @@ Working production variants:
 https://ospl1942.ru/#/
 
 https://azo.zadobro.crazedns.ru/#/
+
+## Configuration
+
+    The single point of true is:  
+    server/srv/alina/cfg/default.php 
+    Other configs are ingerited as on backend so on all fronted places.
