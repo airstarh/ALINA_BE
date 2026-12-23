@@ -22,3 +22,10 @@ Local development application:
 
 Local ALINA_FE dev application (npm run dev:zero):
     https://localhost:8082/apps/vue/
+
+Working production variants:
+
+
+https://ospl1942.ru/#/
+
+https://azo.zadobro.crazedns.ru/#/
