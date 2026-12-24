@@ -41,6 +41,59 @@ Always: <ComponentName />
 
 4. HTML classes are allowed to name as MyClass or myClass when they come from JS code.
 
+### CSS
+
+Shared form CSS uses the `a-shared-*` namespace. These classes are the common
+contract for Vue-rendered and PHP-rendered forms.
+
+Interactive controls and field structure:
+
+- `a-shared-form-interactive` — input, native select, textarea, or custom
+  interactive control surface.
+- `a-shared-form-unit` — the real `<label>` wrapper for one field.
+- `a-shared-form-caption` — the visible field caption.
+
+Action groups:
+
+- `a-shared-form-actions` — horizontal, wrapping action group with the common
+  gap.
+- `a-shared-form-actions-end` — right-aligns the group.
+- `a-shared-form-actions-stack` — places caption/status content above actions.
+- `a-shared-form-actions-stable` — reserves stable action slots when controls
+  change with view/edit state.
+
+Buttons:
+
+- `a-shared-btn` — the common button appearance.
+- `a-shared-btn-primary` — primary action variant.
+- `a-shared-btn-danger` — destructive action variant.
+- `a-shared-btn-icon` — compact icon/action variant.
+
+The final shared form system must not depend on Bootstrap `btn`, `btn-*`, or
+Bootstrap form-control classes. Compatibility classes may exist temporarily
+during migration, but new code must use `a-shared-*` classes.
+
+Real labels must wrap the interactive control whenever that is useful for
+native label activation:
+
+```html
+<label class="a-shared-form-unit">
+  <span class="a-shared-form-caption">Email</span>
+  <input class="a-shared-form-interactive" type="email">
+</label>
+```
+
+Checkbox, radio, and file controls must keep the actual input inside the
+label. Vue and PHP do not need identical DOM for custom selects: Vue may keep
+its searchable/tree/chip implementation, while PHP may use a native `<select>`.
+They must share the same outer classes, visual states, and accessibility
+meaning.
+
+Shared form CSS must use modern intrinsic layout techniques (flex, grid,
+`minmax`, `min()`, `max()`, `clamp()`, wrapping, and intrinsic sizing). Do not
+add media queries to the shared form stylesheet.
+
+
 ## ../ALINA_FE - main UI core.
 
 Current User:
