@@ -49,6 +49,46 @@ class file extends _BaseAlinaModel
         ];
     }
 
+    public function upsertIfNotAttached($rawObj)
+    {
+        // One row per (content, entity), regardless of uploader: the initializer's
+        // ownership and physical copy are authoritative.
+        if ($existing = $this->getModelByUniqueKeys($rawObj, [['name_fs', 'entity_table', 'entity_id']])) {
+            // The uploader's redundant copy is removed from disk only when no other
+            // attachment of the uploader still references that content.
+            if (
+                ! empty($rawObj->dir)
+                && $rawObj->dir !== $existing->dir
+                && ! empty($rawObj->owner_id)
+                && ! $this->hasOwnedLinks($rawObj->name_fs, $rawObj->owner_id)
+                && file_exists($rawObj->dir)
+                && is_file($rawObj->dir)
+            ) {
+                unlink($rawObj->dir);
+            }
+
+            return $this->attributes;
+        }
+
+        $this->upsertByUniqueFields($rawObj);
+
+        return $this->attributes;
+    }
+
+    protected function hasOwnedLinks($nameFs, $ownerId): bool
+    {
+        $links = (new static())->getAll(
+            [
+                ['name_fs', '=', $nameFs],
+                ['owner_id', '=', $ownerId],
+            ],
+            null,
+            1
+        );
+
+        return count($links) > 0;
+    }
+
     public function hookRightBeforeSave(&$dataArray)
     {
         $size = array_key_exists('size', $dataArray)

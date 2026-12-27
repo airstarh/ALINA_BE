@@ -549,10 +549,13 @@ class FileUpload
 
     protected function processFileModel($rawObj)
     {
-        $mFile = new file();
-        $mFile->upsertByUniqueFields($rawObj);
+        // owner_id completes the unique key (name_fs, owner_id, entity_id, entity_table);
+        // without it the uniqueness check is skipped and a duplicate row is inserted.
+        if (empty($rawObj->owner_id)) {
+            $rawObj->owner_id = CurrentUser::obj()->id();
+        }
 
-        return $mFile->attributes;
+        return (new file())->upsertIfNotAttached($rawObj);
     }
 
     protected function destinationDir($uid = null)
