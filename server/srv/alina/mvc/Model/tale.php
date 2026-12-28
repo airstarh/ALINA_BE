@@ -280,15 +280,14 @@ class tale extends _BaseAlinaModel
         $answer_to_tale_id = null;
         $level             = 0;
         $type              = 'POST';
+        $rootIsForRegistered = null;
 
         if (array_key_exists('answer_to_tale_id', $dataArray)) {
             #####
             # ANSWER p1 - parent-1
             if (! empty($dataArray['answer_to_tale_id'])) {
                 $p1_id   = $dataArray['answer_to_tale_id'];
-                $p1      = new tale();
-                $p1Q     = $p1->q();
-                $p1Attrs = $p1Q->select(['id', 'root_tale_id', 'answer_to_tale_id', 'owner_id'])->where([['id', $p1_id]])->first();
+                $p1Attrs = $this->fetchParentAttrs($p1_id);
 
                 #####
                 # ROOT p2 - parent-2
@@ -298,18 +297,18 @@ class tale extends _BaseAlinaModel
                     $level                = 1;
                     $type                 = 'COMMENT';
                     $this->ownerId_answer = $p1Attrs->owner_id;
+                    $rootIsForRegistered  = $p1Attrs->is_for_registered;
 
                     if (! empty($p1Attrs->answer_to_tale_id)) {
                         $p2_id   = $p1Attrs->answer_to_tale_id;
-                        $p2      = new tale();
-                        $p2Q     = $p2->q();
-                        $p2Attrs = $p2Q->select(['id', 'root_tale_id', 'answer_to_tale_id', 'owner_id'])->where([['id', $p2_id]])->first();
+                        $p2Attrs = $this->fetchParentAttrs($p2_id);
 
                         if (! empty($p2Attrs->id)) {
                             $root_tale_id       = $p2Attrs->id;
                             $level              = 2;
                             $type               = 'COMMENT';
                             $this->ownerId_root = $p2Attrs->owner_id;
+                            $rootIsForRegistered  = $p2Attrs->is_for_registered;
                         }
                     }
                 }
@@ -320,10 +319,53 @@ class tale extends _BaseAlinaModel
         $dataArray['level']             = $level;
         $dataArray['type']              = $type;
 
+        // Comments always follow the visibility of their root tale,
+        // despite what has come from FE in this field.
+        if (! empty($root_tale_id) && $rootIsForRegistered !== null) {
+            $dataArray['is_for_registered'] = $rootIsForRegistered;
+        }
+
         #endregion Double check parents
         #####
         #####
         return $this;
+    }
+
+    ##################################################
+    public function hookRightAfterSave(&$dataArray)
+    {
+        // The base model passes the raw saved data as an object here.
+        $data = Data::toObject($dataArray);
+
+        $id   = $this->id;
+        $flag = $data->is_for_registered ?? ($this->attributes->is_for_registered ?? null);
+
+        if (empty($id) || ! isset($flag)) {
+            return $this;
+        }
+
+        // Blindly propagate the visibility of the saved tale to all its descendants.
+        $this->applyIsForRegisteredToDescendants($id, $flag);
+
+        return $this;
+    }
+
+    protected function applyIsForRegisteredToDescendants($rootTaleId, $isForRegistered)
+    {
+        // Direct builder update: model save hooks must not cascade recursively.
+        (new tale())
+            ->q()
+            ->where([['root_tale_id', '=', $rootTaleId]])
+            ->update(['is_for_registered' => $isForRegistered]);
+    }
+
+    protected function fetchParentAttrs($id)
+    {
+        return (new tale())
+            ->q()
+            ->select(['id', 'root_tale_id', 'answer_to_tale_id', 'owner_id', 'is_for_registered'])
+            ->where([['id', $id]])
+            ->first();
     }
 
     ##################################################
