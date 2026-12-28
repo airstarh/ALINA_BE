@@ -269,7 +269,7 @@ class tale extends _BaseAlinaModel
     }
 
     ##################################################
-    public function hookRightBeforeSave(&$dataArray)
+    public function hookRightBeforeSave(array &$dataArray): self
     {
         if (array_key_exists('body', $dataArray)) {
             $dataArray['body_txt'] = Data::filterVarStripTags($dataArray['body']);
@@ -332,11 +332,8 @@ class tale extends _BaseAlinaModel
     }
 
     ##################################################
-    public function hookRightAfterSave(&$dataArray)
+    public function hookRightAfterSave(\stdClass &$data): self
     {
-        // The base model passes the raw saved data as an object here.
-        $data = Data::toObject($dataArray);
-
         $id   = $this->id;
         $flag = $data->is_for_registered ?? ($this->attributes->is_for_registered ?? null);
 
@@ -350,7 +347,7 @@ class tale extends _BaseAlinaModel
         return $this;
     }
 
-    protected function applyIsForRegisteredToDescendants($rootTaleId, $isForRegistered)
+    protected function applyIsForRegisteredToDescendants($rootTaleId, $isForRegistered): void
     {
         // Direct builder update: model save hooks must not cascade recursively.
         (new tale())
@@ -359,7 +356,7 @@ class tale extends _BaseAlinaModel
             ->update(['is_for_registered' => $isForRegistered]);
     }
 
-    protected function fetchParentAttrs($id)
+    protected function fetchParentAttrs($id): ?object
     {
         return (new tale())
             ->q()
