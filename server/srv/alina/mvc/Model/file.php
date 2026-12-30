@@ -208,34 +208,87 @@ class file extends _BaseAlinaModel
     {
         $this->getById($id);
 
-        if (! AlinaAccessIfAdminOrModeratorOrOwner($this->attributes->owner_id)) {
+        if (empty($this->attributes->id)) {
             return 0;
         }
 
-        $list = (new static())->getAll(
-            [
-                ['name_fs', '=', $this->attributes->name_fs],
-                ['owner_id', '=', $this->attributes->owner_id],
-            ],
-            null,
-            2
-        );
+        $row = $this->attributes;
 
-        $countLinksToThisFile = count($list);
+        #####
+        # [PHYSICAL DELETION] Owner of the file (or admin / moderator):
+        # the row is removed and the physical file is unlinked when no other
+        # row of this owner references the same content.
+        if ($this->currentUserIsFileOwnerOrHigher($row->owner_id)) {
+            if (
+                $this->countOwnedLinks($row->name_fs, $row->owner_id) === 1
+                && ! empty($row->dir)
+                && is_file($row->dir)
+            ) {
+                unlink($row->dir);
+            }
 
-        $path = $this->attributes->dir;
+            $this->deleteRowById($id);
 
-        if ($countLinksToThisFile === 1) {
-            if (file_exists($path)) {
-                if (is_file($path)) {
-                    unlink($path);
-                }
+            return true;
+        }
+
+        #####
+        # [VIRTUAL DELETION] Owner of the Entity (or admin / moderator):
+        # only the DB row is removed; the physical file and its owner stay untouched.
+        if (! empty($row->entity_table) && ! empty($row->entity_id)) {
+            $entityOwner = $this->findEntityOwner($row->entity_table, $row->entity_id);
+
+            if ($entityOwner !== null && $this->currentUserIsEntityOwnerOrHigher($entityOwner)) {
+                $this->deleteRowById($id);
+
+                return true;
             }
         }
 
-        (new static())->q()->where([['id','=', $id]])->delete();
-        $this->state_AFFECTED_ROWS++;
+        return 0;
+    }
 
-        return true;
+    protected function countOwnedLinks($nameFs, $ownerId): int
+    {
+        return count((new static())->getAll(
+            [
+                ['name_fs', '=', $nameFs],
+                ['owner_id', '=', $ownerId],
+            ],
+            null,
+            2
+        ));
+    }
+
+    protected function deleteRowById($id): void
+    {
+        (new static())->q()->where([$this->pkName => $id])->delete();
+        $this->state_AFFECTED_ROWS++;
+    }
+
+    protected function currentUserIsFileOwnerOrHigher($ownerId): bool
+    {
+        $CU = CurrentUser::obj();
+
+        return $CU->isAdminOrModerator() || (int)$CU->id() === (int)$ownerId;
+    }
+
+    protected function currentUserIsEntityOwnerOrHigher($entityOwner): bool
+    {
+        return AlinaAccessIfAdminOrModeratorOrOwner($entityOwner);
+    }
+
+    protected function findEntityOwner($entityTable, $entityId)
+    {
+        switch ($entityTable) {
+            case 'tale':
+                $row = (new tale())->q()->select(['owner_id'])->where([['id', $entityId]])->first();
+
+                return $row->owner_id ?? null;
+            case 'user':
+                return (int)$entityId > 0 ? (int)$entityId : null;
+        }
+
+        return null;
     }
 }
