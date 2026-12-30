@@ -2,6 +2,12 @@
 
 Do always follow code traditions.
 
+## Code style
+ 
+ - ALINA_BE: .php-cs-fixer.alina.php
+ - ALINA_FE: eslint.config.mjs
+ - ALINA_v/010.d: (ToDo) eslint.config.mjs
+
 ## ALINA_BE PHP
 
 Applivation entry point:
