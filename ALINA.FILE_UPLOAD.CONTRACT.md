@@ -40,7 +40,7 @@ On deletion of a file the Backend:
 ## Upload
 
 When file is uploaded as attachment to an Entity (tale, profile, else...) then Backend checks:
-- if the file with DB.file.name_fs, owner_id, enity_table, entity_id already exists. If true: physically new file is not created. Previously existing DB.file row is not changed except name_human. New DB.file row is not created; DB.file.name_human is changed to newly uploaded file name when possible. If not possible - old file name_human remains.
+- if the file with DB.file.name_fs, owner_id, entity_table, entity_id already exists. If true: physically new file is not created. Previously existing DB.file row is not changed except name_human. New DB.file row is not created; DB.file.name_human is changed to newly uploaded file name when possible. If not possible - old file name_human remains.
 - If only DB.file.name_fs AND DB.file.owner_id already exists - new DB.file row is created.
 - If nothing of above: normal upload process with physical file creation and DB row.
 
