@@ -10,6 +10,7 @@ use alina\mvc\Model\notification;
 use alina\mvc\Model\tale;
 use alina\mvc\Model\user;
 use alina\mvc\View\html as htmlAlias;
+use alina\Services\FileJob\DatabaseFileJobStorage;
 use alina\Services\FileJob\FileJobUploadRules;
 use alina\Services\FileJob\FileJobWakeClient;
 use alina\Utils\Data;
@@ -158,9 +159,61 @@ class FileUpload
             return $this->videoUploadFailure('The selected file is not a video.');
         }
 
+        $ownerId = (int)CurrentUser::obj()->id();
+        $nameFs  = (new file())->generateNameFs($sourceTmp, FileJobUploadRules::safeExtension($originalName));
+
+        #####
+        #region Dedup: the same video content may already be stored or being processed
+        $storage   = new DatabaseFileJobStorage();
+        $activeJob = $storage->findActiveByContent($nameFs, $ownerId, $entityTable, $entityId);
+
+        if ($activeJob !== null) {
+            // The same video is being converted for this Entity right now:
+            // track the running job instead of starting a second transcode.
+            AlinaResponseSuccess(1);
+            AlinaEcho((new htmlAlias())->page((object)[
+                'publicId' => (string)$activeJob['public_id'],
+                'type'     => 'video_transcode',
+                'status'   => (string)$activeJob['status'],
+                'progress' => (int)($activeJob['progress'] ?? 0),
+            ]));
+
+            return;
+        }
+
+        $ownedPhysical = (new file())->findOwnedPhysical($nameFs, $ownerId);
+
+        if ($ownedPhysical !== null) {
+            // The video is already converted for another Entity of this user:
+            // link the stored copy to the new Entity without a second transcode.
+            $linked = (object)[
+                'name_human'   => $originalName,
+                'name_fs'      => $nameFs,
+                'url_path'     => $this->webPath($ownedPhysical->dir),
+                'dir'          => $ownedPhysical->dir,
+                'container'    => 'FILE',
+                'level'        => 1,
+                'entity_table' => $entityTable,
+                'entity_id'    => $entityId,
+                'owner_id'     => $ownerId,
+            ];
+            $row = (new file())->upsertIfNotAttached($linked);
+            Data::sanitizeOutputObj($row);
+
+            AlinaResponseSuccess(1);
+            AlinaEcho((new htmlAlias())->page((object)[
+                'publicId' => (string)$storage->findCompletedPublicId($nameFs, $ownerId),
+                'type'     => 'video_transcode',
+                'status'   => 'completed',
+                'progress' => 100,
+            ]));
+
+            return;
+        }
+        #endregion Dedup
+
         $publicId = $this->uuidV4();
         $secret   = bin2hex(random_bytes(32));
-        $ownerId  = (int)CurrentUser::obj()->id();
         $stageDir = '/var/tmp/php-upload/file-jobs';
         FS::mkChainedDirIfNotExists($stageDir);
         $sourcePath = FS::buildPathFromBlocks($stageDir, $publicId.'.'.FileJobUploadRules::safeExtension($originalName).'.uploading');

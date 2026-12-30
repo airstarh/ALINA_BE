@@ -176,6 +176,40 @@ final class DatabaseFileJobStorage implements FileJobStorage
             || ($row->status === 'processing' && $row->lease_until !== null && (int) $row->lease_until < $now);
     }
 
+    /**
+     * A still unfinished transcode of this content for this owner and entity,
+     * so a repeated upload tracks the running job instead of re-transcoding.
+     */
+    public function findActiveByContent(string $nameFs, int $ownerId, string $entityTable, int $entityId): ?array
+    {
+        $row = Dal::table('file_job')
+            ->where('owner_id', '=', $ownerId)
+            ->whereIn('status', ['queued', 'processing'])
+            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(payload, '$.\"name_fs\"')) = ?", [$nameFs])
+            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(payload, '$.\"entity_table\"')) = ?", [$entityTable])
+            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(payload, '$.\"entity_id\"')) = ?", [(string) $entityId])
+            ->orderBy('id', 'DESC')
+            ->first();
+
+        return $row === null ? null : (array) $row;
+    }
+
+    /**
+     * The publicId of a completed transcode of this content for this owner,
+     * so repeated uploads can resolve against it without a second conversion.
+     */
+    public function findCompletedPublicId(string $nameFs, int $ownerId): ?string
+    {
+        $row = Dal::table('file_job')
+            ->where('owner_id', '=', $ownerId)
+            ->where('status', '=', 'completed')
+            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(payload, '$.\"name_fs\"')) = ?", [$nameFs])
+            ->orderBy('id', 'DESC')
+            ->first(['public_id']);
+
+        return $row === null ? null : (string) $row->public_id;
+    }
+
     private static function payload(object $row): array
     {
         $payload = $row->payload ?? null;
