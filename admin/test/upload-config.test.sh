@@ -28,7 +28,7 @@ assert_absent_line() {
 
 assert_line "$PHP_INI" "upload_max_filesize = 5000M"
 assert_line "$PHP_INI" "post_max_size = 5120M"
-assert_line "$PHP_INI" "max_file_uploads = 100"
+assert_line "$PHP_INI" "max_file_uploads = 500"
 assert_line "$PHP_INI" "upload_tmp_dir = /var/tmp/php-upload"
 assert_line "$PHP_INI" "memory_limit = 512M"
 assert_line "$PHP_INI" "max_execution_time = 14400"
@@ -36,7 +36,7 @@ assert_line "$PHP_INI" "max_input_time = 14400"
 
 assert_line "$FPM_CONF" "php_admin_value[upload_max_filesize] = 5000M"
 assert_line "$FPM_CONF" "php_admin_value[post_max_size] = 5120M"
-assert_line "$FPM_CONF" "php_admin_value[max_file_uploads] = 100"
+assert_line "$FPM_CONF" "php_admin_value[max_file_uploads] = 500"
 assert_line "$FPM_CONF" "php_admin_value[upload_tmp_dir] = /var/tmp/php-upload"
 assert_line "$FPM_CONF" "php_admin_value[memory_limit] = 512M"
 assert_line "$FPM_CONF" "php_admin_value[max_execution_time] = 14400"
