@@ -248,6 +248,39 @@ class file extends _BaseAlinaModel
         return 0;
     }
 
+    /**
+     * Removes attachments of the given Entity rows together with their physical
+     * files when no other row references the same content anymore.
+     */
+    public function deleteByEntityBulk($entityTable, array $entityIds): int
+    {
+        $deleted = 0;
+
+        foreach ($entityIds as $entityId) {
+            $rows = $this->getAll(
+                [
+                    ['entity_table', '=', $entityTable],
+                    ['entity_id', '=', $entityId],
+                ]
+            );
+
+            foreach ($rows as $row) {
+                if (
+                    $this->countOwnedLinks($row->name_fs, $row->owner_id) === 1
+                    && ! empty($row->dir)
+                    && is_file($row->dir)
+                ) {
+                    unlink($row->dir);
+                }
+
+                $this->deleteRowById($row->id);
+                $deleted++;
+            }
+        }
+
+        return $deleted;
+    }
+
     protected function countOwnedLinks($nameFs, $ownerId): int
     {
         return count((new static())->getAll(

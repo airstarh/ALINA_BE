@@ -7,6 +7,7 @@ use alina\GlobalRequestStorage;
 use alina\Message;
 use alina\mvc\Model\_baseAlinaEloquentTransaction as Transaction;
 use alina\mvc\Model\CurrentUser;
+use alina\mvc\Model\file;
 use alina\mvc\Model\like;
 use alina\mvc\Model\notification;
 use alina\mvc\Model\router_alias;
@@ -270,6 +271,8 @@ class Tale
                 ->whereIn('ref_id', $all)
                 ->delete()
             ;
+            ###
+            $vd->files = (new file())->deleteByEntityBulk('tale', $all->toArray());
             ###
             $vd->comments1 = (new taleAlias())->delete(['root_tale_id' => $id,]);
             $vd->comments3 = (new taleAlias())->delete(['answer_to_tale_id' => $id,]);
