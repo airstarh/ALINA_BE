@@ -122,6 +122,21 @@ class file extends _BaseAlinaModel
         return null;
     }
 
+    /**
+     * The file system name of a stored file: hash of the file content plus the
+     * extension. Same content always produces the same name.
+     */
+    public function generateNameFs($filePath, $extension = null)
+    {
+        if ($extension === null) {
+            $extension = FS::fileEXT($filePath);
+        }
+
+        $nameFs = md5_file($filePath);
+
+        return $extension === '' ? $nameFs : "{$nameFs}.{$extension}";
+    }
+
     protected function hasOwnedLinks($nameFs, $ownerId): bool
     {
         $links = (new static())->getAll(

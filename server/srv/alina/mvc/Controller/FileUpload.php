@@ -165,7 +165,7 @@ class FileUpload
         FS::mkChainedDirIfNotExists($stageDir);
         $sourcePath = FS::buildPathFromBlocks($stageDir, $publicId.'.'.FileJobUploadRules::safeExtension($originalName).'.uploading');
         $targetDir  = $this->destinationDir($ownerId);
-        $nameFs     = hash('sha256', $publicId.$originalName).'.mp4';
+        $nameFs     = (new file())->generateNameFs($sourceTmp, FileJobUploadRules::safeExtension($originalName));
         $finalPath  = FS::buildPathFromBlocks($targetDir, $nameFs);
         $resultTmp  = $finalPath.'.'.$publicId.'.part';
         $payload    = [
@@ -322,7 +322,6 @@ class FileUpload
                     if ($error == UPLOAD_ERR_OK) {
                         $sourceFileFullPath  = $FILE_CONTAINER["tmp_name"][$i];
                         $sourceFileCleanName = $FILE_CONTAINER["name"][$i];
-                        $newFileCleanName    = md5_file($sourceFileFullPath);
                         $ext                 = FS::fileEXT($sourceFileCleanName);
 
                         #####
@@ -334,7 +333,7 @@ class FileUpload
                         }
                         #####
                         $this->resp->fileName[]    = $sourceFileCleanName;
-                        $this->resp->newFileName[] = $newFileName = "{$newFileCleanName}.{$ext}";
+                        $this->resp->newFileName[] = $newFileName = (new file())->generateNameFs($sourceFileFullPath, $ext);
 
                         // The uploader's own physical copy of this content, if it
                         // exists: new attachments link it, no second copy is stored.

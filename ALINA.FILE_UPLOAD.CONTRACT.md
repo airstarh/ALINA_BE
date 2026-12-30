@@ -44,6 +44,10 @@ When file is uploaded as attachment to an Entity (tale, profile, else...) then B
 - If only DB.file.name_fs AND DB.file.owner_id already exists - new DB.file row is created.
 - If nothing of above: normal upload process with physical file creation and DB row.
 
+## Upload Images.
+
+Since images are compressed during upload processing their DB.file.name_fs are in accordance with initial file hash which they have had before compression.
+
 ## Upload. Case different users upload to the same Entity.
 
 Consider TaleZ. Already: UserA has attached fileN (DB.file.name_human = AAA).
