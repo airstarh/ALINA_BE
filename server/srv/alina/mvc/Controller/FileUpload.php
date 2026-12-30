@@ -335,12 +335,26 @@ class FileUpload
                         #####
                         $this->resp->fileName[]    = $sourceFileCleanName;
                         $this->resp->newFileName[] = $newFileName = "{$newFileCleanName}.{$ext}";
-                        $targetFile                = FS::buildPathFromBlocks($targetDir, $newFileName);
-                        $muf                       = move_uploaded_file($sourceFileFullPath, $targetFile);
+
+                        // The uploader's own physical copy of this content, if it
+                        // exists: new attachments link it, no second copy is stored.
+                        $existingPhysical = (new file())->findOwnedPhysical(
+                            $newFileName,
+                            CurrentUser::obj()->id()
+                        );
+
+                        if ($existingPhysical) {
+                            $targetFile = $existingPhysical->dir;
+                            $muf        = true;
+                        }
+                        else {
+                            $targetFile = FS::buildPathFromBlocks($targetDir, $newFileName);
+                            $muf        = move_uploaded_file($sourceFileFullPath, $targetFile);
+                        }
 
                         if ($muf) {
                             #####
-                            if ($this->isImage($targetFile)) {
+                            if (! $existingPhysical && $this->isImage($targetFile)) {
                                 $targetFile = $this->processImageCompression($targetFile);
                             }
                             #####
@@ -535,14 +549,20 @@ class FileUpload
 
     protected function processImageCompression($realPath)
     {
-        $manager = new ImageManager(new ImagickDriver());
-        $image   = $manager->read($realPath);
+        try {
+            $manager = new ImageManager(new ImagickDriver());
+            $image   = $manager->read($realPath);
 
-        if ($image->width() > 1500) {
-            $image->scaleDown(width: 1500);
+            if ($image->width() > 1500) {
+                $image->scaleDown(width: 1500);
+            }
+
+            $image->save($realPath, 100);
         }
-
-        $image->save($realPath, 100);
+        catch (\Throwable) {
+            // Content is not a decodable image (corrupt file or foreign format
+            // behind an image extension): keep it as uploaded, skip compression.
+        }
 
         return $realPath;
     }

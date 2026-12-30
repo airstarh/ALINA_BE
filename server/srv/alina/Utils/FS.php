@@ -166,6 +166,29 @@ class FS
         return strtolower($extension);
     }
 
+    /**
+     * Whether a file name is safe to keep as a raw file system name.
+     * The check follows the strictest common denominator (Windows):
+     * \ / : * ? " < > | , control characters, and trailing dot or space
+     * are not portable, while Linux only forbids "/" and control characters.
+     */
+    public static function isFileNameSafe($fileName)
+    {
+        if (! is_string($fileName) || $fileName === '') {
+            return false;
+        }
+
+        if (strpbrk($fileName, '\\/:*?"<>|') !== false) {
+            return false;
+        }
+
+        if (preg_match('/[\x00-\x1F]/', $fileName) === 1) {
+            return false;
+        }
+
+        return ! preg_match('/[. ]$/D', $fileName);
+    }
+
     public static function mkFileIfNotExists($path)
     {
         $path = static::normalizePath($path);

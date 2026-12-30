@@ -2,6 +2,8 @@
 
 namespace alina\mvc\Model;
 
+use alina\Utils\FS;
+
 class file extends _BaseAlinaModel
 {
     public $table        = 'file';
@@ -54,6 +56,18 @@ class file extends _BaseAlinaModel
         // One row per (content, entity), regardless of uploader: the initializer's
         // ownership and physical copy are authoritative.
         if ($existing = $this->getModelByUniqueKeys($rawObj, [['name_fs', 'entity_table', 'entity_id']])) {
+            // name_human follows the newest upload: AAA -> BBB, but only when the
+            // new name is safe to keep as a raw file system name.
+            if (
+                ! empty($rawObj->name_human)
+                && FS::isFileNameSafe($rawObj->name_human)
+                && $rawObj->name_human !== ($existing->name_human ?? null)
+            ) {
+                $existing->name_human  = $rawObj->name_human;
+                $this->attributes->name_human = $rawObj->name_human;
+                $this->updateNameHuman($existing->{$this->pkName}, $rawObj->name_human);
+            }
+
             // The uploader's redundant copy is removed from disk only when no other
             // attachment of the uploader still references that content.
             if (
@@ -73,6 +87,39 @@ class file extends _BaseAlinaModel
         $this->upsertByUniqueFields($rawObj);
 
         return $this->attributes;
+    }
+
+    protected function updateNameHuman($id, $nameHuman): void
+    {
+        (new static())
+            ->q()
+            ->where([$this->pkName => $id])
+            ->update(['name_human' => $nameHuman]);
+    }
+
+    /**
+     * The uploader's own physical copy of this content, if one is already stored.
+     * Re-uploading the same content must not create a second physical file:
+     * new attachments link the existing copy.
+     */
+    public function findOwnedPhysical($nameFs, $ownerId)
+    {
+        $rows = $this->getAll(
+            [
+                ['name_fs', '=', $nameFs],
+                ['owner_id', '=', $ownerId],
+            ],
+            [['id', 'ASC']],
+            5
+        );
+
+        foreach ($rows as $row) {
+            if (! empty($row->dir) && is_file($row->dir)) {
+                return $row;
+            }
+        }
+
+        return null;
     }
 
     protected function hasOwnedLinks($nameFs, $ownerId): bool

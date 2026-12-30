@@ -19,7 +19,7 @@ try {
     $authorization->authorize(LiveAuthorization::requestQuery($_SERVER, $_GET), time());
     http_response_code(204);
 }
-catch (Throwable) {
+catch (\Throwable) {
     http_response_code(401);
 }
 
