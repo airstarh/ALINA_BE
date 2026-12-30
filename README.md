@@ -12,6 +12,8 @@ ALINA is a self-hosted collaboration and communication tool for corporate users 
 
 [Build, Deploy, Administration](ALINA.DevOps.md)
 
+[File Upload Protocol](ALINA.FILE_UPLOAD.CONTRACT.md)
+
 ## Core features
 
 - **Text chat** — room-based team communication with invitations, mentions, replies, and configurable guest access.
