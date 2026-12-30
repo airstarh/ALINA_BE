@@ -48,6 +48,10 @@ When file is uploaded as attachment to an Entity (tale, profile, else...) then B
 
 Since images are compressed during upload processing their DB.file.name_fs are in accordance with initial file hash which they have had before compression.
 
+## Upload Videos.
+
+Since videos are converted during upload processing their DB.file.name_fs are in accordance with initial file hash which they have had before conversion.
+
 ## Upload. Case different users upload to the same Entity.
 
 Consider TaleZ. Already: UserA has attached fileN (DB.file.name_human = AAA).
