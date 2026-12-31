@@ -433,7 +433,7 @@ class FileUpload
                     $stateSuccess  = true;
                     $max           = $this->getMax();
                     $currentAmount = $this->getCurrentAmount();
-                    $left          = $max == -1 ? 'Unlimited' : $max - $currentAmount;
+                    $left          = $max == -1 ? ___('Unlimited') : $max - $currentAmount;
                     $this->left    = $left;
                     //
                     // Message::setSuccess("Uploaded!");
