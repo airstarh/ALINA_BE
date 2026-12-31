@@ -394,7 +394,7 @@ class ChatServer implements MessageComponentInterface
             return;
         }
 
-        $history = $this->storage->history($chat['id'], self::HISTORY_PAGE_SIZE + 1);
+        $history = $this->storage->history($chat['id'], $this->historyPageSize() + 1);
         $this->admit($client, $history, $sendJoinEvents ? 'joined' : null, ! $alreadyAdmitted);
     }
 
@@ -740,7 +740,7 @@ class ChatServer implements MessageComponentInterface
 
         foreach ($approved as $pendingClient) {
             $pendingState = $this->clients[$pendingClient];
-            $history      = $this->storage->history($pendingState['chatId'], self::HISTORY_PAGE_SIZE + 1);
+            $history      = $this->storage->history($pendingState['chatId'], $this->historyPageSize() + 1);
             $this->admit($pendingClient, $history, 'join_approved', true);
         }
     }
@@ -1430,12 +1430,20 @@ class ChatServer implements MessageComponentInterface
             : 'guest:' . ($user['guestId'] ?? $connectionId);
     }
 
+    private function historyPageSize(): int
+    {
+        $amount = (int) AlinaCfg('frontend/ALINA_FE_AMOUNT_MESSAGE_PER_CHAT');
+
+        return $amount > 0 ? $amount : self::HISTORY_PAGE_SIZE;
+    }
+
     private function sendHistory(ConnectionInterface $client, string $channel, array $storedMessages): void
     {
-        $hasOlder = count($storedMessages) > self::HISTORY_PAGE_SIZE;
+        $pageSize = $this->historyPageSize();
+        $hasOlder = count($storedMessages) > $pageSize;
 
         if ($hasOlder) {
-            $storedMessages = array_slice($storedMessages, -self::HISTORY_PAGE_SIZE);
+            $storedMessages = array_slice($storedMessages, -$pageSize);
         }
         $chatId            = $this->clients[$client]['chatId'];
         $reactionSummaries = $this->reactionSummariesFor($client, array_column($storedMessages, 'id'));
@@ -1473,11 +1481,12 @@ class ChatServer implements MessageComponentInterface
         }
 
         $state          = $this->clients[$client];
-        $storedMessages = $this->storage->history($state['chatId'], self::HISTORY_PAGE_SIZE + 1, (int) $beforeMessageId);
-        $hasOlder       = count($storedMessages) > self::HISTORY_PAGE_SIZE;
+        $pageSize       = $this->historyPageSize();
+        $storedMessages = $this->storage->history($state['chatId'], $pageSize + 1, (int) $beforeMessageId);
+        $hasOlder       = count($storedMessages) > $pageSize;
 
         if ($hasOlder) {
-            $storedMessages = array_slice($storedMessages, -self::HISTORY_PAGE_SIZE);
+            $storedMessages = array_slice($storedMessages, -$pageSize);
         }
         $chatId            = $state['chatId'];
         $reactionSummaries = $this->reactionSummariesFor($client, array_column($storedMessages, 'id'));
