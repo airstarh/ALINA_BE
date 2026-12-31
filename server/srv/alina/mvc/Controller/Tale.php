@@ -464,18 +464,6 @@ class Tale
             Request::obj()->has('thread', $thread);
             $paginationVersa = ! empty($thread);
 
-            #####
-            if (Request::obj()->has('expand', $expand)) {
-                $expand = trim($expand);
-
-                if (! empty($expand) && is_numeric($expand)) {
-                    $q->where(static function ($q) use ($expand) {
-                        /** @var $q BuilderAlias object */
-                        $q->where("tale.id", '=', $expand);
-                    });
-                }
-            }
-            #####
             #endregion COMMENTS
             ####################
         }

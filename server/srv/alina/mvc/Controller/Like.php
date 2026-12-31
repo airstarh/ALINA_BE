@@ -105,7 +105,10 @@ class Like
         $root_tale_id      = $chainOfParents->root_tale_id ?: $ref_id;
         $answer_to_tale_id = $chainOfParents->answer_to_tale_id ?: $ref_id;
         $highlight         = $ref_id;
-        $url               = "/tale/upsert/{$root_tale_id}?highlight={$highlight}&expand={$answer_to_tale_id}";
+        // A highlight on the root tale itself needs no expand: the page
+        // highlights the tale and ignores expand (Case#1).
+        $expandPart        = ($root_tale_id == $highlight) ? "" : "&expand={$answer_to_tale_id}";
+        $url               = "/tale/upsert/{$root_tale_id}?highlight={$highlight}{$expandPart}";
         $text              = $reaction === 1 ? "You are liked!" : "You are disliked!";
         (new notification())->insert((object)[
             'to_id'        => $to_id,
