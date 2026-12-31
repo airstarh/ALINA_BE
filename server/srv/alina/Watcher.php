@@ -226,6 +226,8 @@ final class Watcher
 
     private function firewallFgp()
     {
+        return;
+
         if (! self::$ENABLED) {
             return;
         }

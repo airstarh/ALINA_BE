@@ -399,7 +399,10 @@ class Tale
         else {
             ####################
             #region COMMENTS
-            $sort[] = ["tale.publish_at", 'ASC'];
+            // Thread style (GET thread=1, replies of one comment): chronological ASC.
+            // Level-1 comment lists: feed style, newest first.
+            Request::obj()->has('thread', $thread);
+            $sort[] = ["tale.id", empty($thread) ? 'DESC' : 'ASC'];
             #endregion COMMENTS
             ####################
         }
@@ -456,7 +459,10 @@ class Tale
                 $q->where('tale.is_sticked', '=', 0)
                   ->orWhereNull('tale.is_sticked');
             });
-            $paginationVersa = true;
+            // Thread style keeps 'last'-page default with the remainder-first
+            // distribution; feed style uses standard page-1 pagination.
+            Request::obj()->has('thread', $thread);
+            $paginationVersa = ! empty($thread);
 
             #####
             if (Request::obj()->has('expand', $expand)) {
