@@ -49,6 +49,8 @@ Always: <ComponentName />
 
 ### CSS
 
+We hate @media definitions. We prefer  CSS functions.
+
 Shared form CSS uses the `a-shared-*` namespace. These classes are the common
 contract for Vue-rendered and PHP-rendered forms.
 
