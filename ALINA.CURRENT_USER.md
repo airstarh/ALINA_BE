@@ -37,6 +37,15 @@ ALINA_FE:
             last_time, last_browser_enc, last_ip, fingerprint
         guestId: localStorage "alina.chat.guestId", crypto.randomUUID()
                  (manual uuid-v4 fallback), GuestIdentity.js
+        guest name: never stored - derived on demand, deterministic:
+            "Guest <first 8 hex of uuid>"
+            (FE: chatProtocol.js displayName; BE: ChatServer from participantId guest:<uuid>)
+            custom nickname (max 25 chars) in localStorage "alina.chat.guestNickname"
+            -> displayed as "Nickname (Guest xxxxxxxx)"
+        guest scope: chat/FE concept only; BE HTTP CurrentUser has no guest notion
+            (no DB row, no cookie; uuid travels only inside chat WS payloads);
+            logged in -> applyAttributes deletes guestId;
+            localStorage blocked/cleared -> in-memory or fresh id -> name changes
         isLoggedIn()    -> non-empty attributes.id
         hasRole/hasPerm/isAdmin/isModerator/isPrivileged/owns(...) -> false for guest
         name()          -> "Sign-in" (chain: "first last" | first | last | mail-prefix | "User ID: N")

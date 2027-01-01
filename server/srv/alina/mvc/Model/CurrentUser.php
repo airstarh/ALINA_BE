@@ -86,7 +86,12 @@ final class CurrentUser
         $this->mUser->getOneWithReferences($conditions);
 
         if ($this->mUser->id) {
+            // Backfill must run AFTER upsertLogin: user updateById fires
+            // hookRightAfterSave -> AlinaAccessIfAdmin -> authorize(); called
+            // before the login row exists, it would finalize the authorization
+            // state as failed and break the login.
             $this->upsertLogin($this->mUser->id);
+            $this->backfillFirstnameFromMail();
 
             return true;
         }
@@ -244,6 +249,11 @@ final class CurrentUser
         $vd->created_at  = ALINA_TIME;
         $vd->is_verified = 0;
         $vd->is_deleted  = 0;
+
+        if (empty($vd->firstname ?? null)) {
+            $vd->firstname = $this->firstnameFromMail(mb_strtolower(trim($vd->mail)));
+        }
+
         $u->insert($vd);
 
         if (isset($u->id)) {
@@ -431,6 +441,32 @@ final class CurrentUser
         ];
 
         return $data;
+    }
+
+    protected function firstnameFromMail($mail)
+    {
+        return trim((string) explode('@', trim((string) $mail))[0]);
+    }
+
+    protected function backfillFirstnameFromMail()
+    {
+        if (
+            ! empty($this->mUser->attributes->firstname ?? null)
+            || ! empty($this->mUser->attributes->lastname ?? null)
+        ) {
+            return;
+        }
+
+        $firstname = $this->firstnameFromMail($this->mUser->attributes->mail ?? '');
+
+        if ($firstname === '') {
+            return;
+        }
+
+        $this->mUser->updateById([
+            'id'        => $this->mUser->id,
+            'firstname' => $firstname,
+        ]);
     }
 
     public function messages()
